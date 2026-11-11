@@ -199,16 +199,43 @@ if ($SoloVerificar) {
 
 Paso "Configurando el servicio $Servicio (puerto $Puerto)"
 
-$enUso = Get-NetTCPConnection -State Listen -LocalPort $Puerto -ErrorAction SilentlyContinue
+function Esperar-Puerto-Libre([int]$segundos) {
+    # Devuelve la conexion que escucha en el puerto, o $null si se libero a tiempo.
+    for ($i = 0; $i -lt [Math]::Max(1, $segundos / 2); $i++) {
+        $c = Get-NetTCPConnection -State Listen -LocalPort $Puerto -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if (-not $c) { return $null }
+        Start-Sleep -Seconds 2
+    }
+    return $c
+}
+
 $existe = Get-Service -Name $Servicio -ErrorAction SilentlyContinue
 if ($existe -and $existe.Status -ne "Stopped") {
+    Write-Host "    Deteniendo el servicio $Servicio para actualizarlo..."
     & $Nssm stop $Servicio | Out-Null
-    Start-Sleep -Seconds 3
-    $enUso = Get-NetTCPConnection -State Listen -LocalPort $Puerto -ErrorAction SilentlyContinue
 }
+$enUso = Esperar-Puerto-Libre 20
 if ($enUso) {
-    $proc = (Get-Process -Id ($enUso | Select-Object -First 1).OwningProcess).ProcessName
-    Falla "El puerto $Puerto ya esta en uso por '$proc'. Elegir otro con -Puerto"
+    $procId = $enUso.OwningProcess
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$procId"
+    $padre = Get-CimInstance Win32_Process -Filter "ProcessId=$($proc.ParentProcessId)" -ErrorAction SilentlyContinue
+    Write-Host "    Proceso en el puerto ${Puerto}: PID $procId $($proc.Name)"
+    Write-Host "      Comando: $($proc.CommandLine)"
+    if ($padre) { Write-Host "      Lanzado por: PID $($padre.ProcessId) $($padre.CommandLine)" }
+    $esEstaApi = "$($proc.CommandLine) $($padre.CommandLine)" -match 'app\.main:create_app'
+    if ($esEstaApi) {
+        # Otra instancia de esta misma API (intento anterior, ejecucion manual, etc.).
+        Aviso "Es otra instancia de esta API (quedo de un intento anterior): se detiene"
+        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+        if ($padre -and $padre.CommandLine -match 'app\.main:create_app') {
+            Stop-Process -Id $padre.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        if (Esperar-Puerto-Libre 10) { Falla "No se pudo liberar el puerto $Puerto (PID $procId)" }
+        Ok "Puerto $Puerto liberado"
+    } else {
+        Falla "El puerto $Puerto lo usa OTRA aplicacion (ver arriba). Usar otro puerto, p. ej.: -Puerto 8002"
+    }
 }
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
