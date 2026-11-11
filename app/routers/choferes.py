@@ -6,7 +6,10 @@ Relevada el 11/11/2026 en la base de prueba (Oracle 11.2.0.4).
 - CODIGO es texto (solo dígitos, sin relleno). 54810 filas, 54775 códigos: hay 35 filas
   repetidas idénticas, por eso el detalle devuelve una sola fila.
 - PRO_EMPRESA_TRANSPORTE viene con espacios de relleno ("  42420"): filtros con TRIM.
-- ACTIVO: "Si", "No" o "Ap".
+- ACTIVO: "Si", "No" o "Ap" (1 fila; significado a confirmar). Para choferes activos
+  usar este listado con activo=Si.
+- ZONA es un código corto, sin ceros a la izquierda ni relleno (p. ej. "1" = Carlos
+  Casares); el nombre viene en ZONA_DESCRIPCION.
 - Datos personales: NOMBRE, CUIT, PRO_CARNET_CONDUCTOR y patentes.
 
 Estructura relevada:

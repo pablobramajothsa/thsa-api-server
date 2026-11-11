@@ -1,5 +1,7 @@
 """Vista SYSADMIN.IA_CAMPOS (base de prueba, Oracle 11.2.0.4).
 
+Campos con su ubicación y el productor asociado (una fila por productor).
+
 Estructura relevada:
     CAMPO_CODIGO NUMBER(7), CAMPO_NOMBRE VARCHAR2(50), DOMICILIO VARCHAR2(79),
     CODIGO_POSTAL VARCHAR2(42), CPO_LOCALIDAD VARCHAR2(50), KILOMETROS VARCHAR2(0),

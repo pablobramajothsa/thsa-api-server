@@ -4,7 +4,8 @@ Choferes no activos.
 
 Relevada el 11/11/2026 en la base de prueba (Oracle 11.2.0.4).
 - ATENCIÓN: la vista estaba vacía (0 filas), aunque IA_CHOFERES tiene 12567 choferes con
-  ACTIVO = "No". Revisar la definición de la vista con quien la mantiene.
+  ACTIVO = "No". Revisar la definición de la vista con quien la mantiene. Mientras
+  tanto, usar `/v1/choferes` con activo=No.
 - Mismo contenido y criterios que app/routers/choferes.py.
 
 Estructura relevada:

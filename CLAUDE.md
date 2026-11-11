@@ -62,6 +62,14 @@ Seguir `docs/GUIA_NUEVA_API.md`. Resumen:
 - El JVM arranca una vez por proceso; pytest corre con `-p no:faulthandler` porque la JVM
   provoca "access violation" internas en Windows (inofensivas).
 
+## Skill de Claude (`skill/thsa-api-server`)
+
+Documenta la API para otros proyectos. **Generada, no editar**: la arma
+`scripts/generar_skill.py` desde las rutas/OpenAPI, `MODEL` y el docstring de cada router
+(2.º párrafo = descripción; el resto, notas) + `skill_fuente/`. Tras cambiar endpoints:
+`scripts/generar_skill.py --instalar` (lo hacen solos `new_api.py` y `.githooks/pre-commit`).
+`tests/test_skill.py` falla si quedó desactualizada. Routers con `EJEMPLO = True` no se publican.
+
 ## Servidor de testing
 
 `192.168.16.39` (`TH-SRV-PPRD`), Windows + IIS. API en el puerto **8001** (el 8000 es de otra

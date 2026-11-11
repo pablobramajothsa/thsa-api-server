@@ -22,7 +22,9 @@ app/
   routers/__init__.py  registro de las vistas publicadas (VIEW_MODULES)
 tests/             pytest con la base de datos mockeada (test_contratos.py valida toda vista)
 sql/setup.sql      usuario api_readonly, PROFILE y GRANTs (para el DBA)
-scripts/           run_local.ps1, manage_users.py (usuarios), new_api.py (generar una API)
+scripts/           run_local.ps1, manage_users.py (usuarios), new_api.py (generar una API),
+                   generar_skill.py (skill de Claude)
+skill/             skill de Claude generada (no editar); fuente fija en skill_fuente/
 docs/              documentación del proyecto y guía para publicar vistas nuevas
 postman/           colección de Postman (el environment local no se versiona)
 run_local.bat      arranque local con doble clic
@@ -319,6 +321,32 @@ rate limit del login, paginación y límites (422), lista
 blanca de orden, filtros como binds, 404 en detalle, que los errores de base no filtren
 textos ORA-, rate limiting (429), headers de seguridad, CORS y docs desactivadas en
 producción.
+
+## Skill de Claude (documentación para otros proyectos)
+
+`skill/thsa-api-server/` es una *skill* de Claude que documenta cómo conectarse y todos los
+endpoints (parámetros, filtros, orden, campos, notas de cada vista), con ejemplos en
+Python, JavaScript, PowerShell y curl, y un cliente Python sin dependencias
+(`scripts/thsa_api.py`). Instalada en `~/.claude/skills/thsa-api-server`, Claude la usa
+desde **cualquier proyecto** de la PC cuando hay que consumir datos de la API.
+
+**No se edita a mano**: la genera `scripts/generar_skill.py` desde el código (rutas, OpenAPI,
+`MODEL` y docstring de cada router) más los textos fijos de `skill_fuente/`.
+
+```powershell
+.venv\Scripts\python scripts\generar_skill.py --instalar    # regenera y reinstala
+.venv\Scripts\python scripts\generar_skill.py --verificar   # ¿está al día?
+```
+
+Se mantiene al día sola:
+
+- `scripts/new_api.py` la regenera e instala al crear una API.
+- El hook `.githooks/pre-commit` la regenera, la agrega al commit y la reinstala cuando el
+  commit toca `app/`. Activarlo una vez por clon: `git config core.hooksPath .githooks`.
+- `tests/test_skill.py` falla si `skill/` no coincide con el código.
+
+Para otra PC u otra persona: copiar la carpeta `skill/thsa-api-server` a
+`%USERPROFILE%\.claude\skills\`.
 
 ## Postman
 

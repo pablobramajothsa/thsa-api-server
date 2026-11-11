@@ -6,6 +6,8 @@ Relevada el 11/11/2026 en la base de prueba (Oracle 11.2.0.4).
 - CODIGO es texto (solo dígitos, sin relleno) y único: 16927 filas. En IA_CAMPOS el
   código del productor viene con relleno; la API lo devuelve recortado, así que coinciden.
 - ACTIVO: "Si" o "No".
+- ZONA es un código corto, sin ceros a la izquierda ni relleno (p. ej. "1" = Carlos
+  Casares); el nombre viene en ZONA_DESCRIPCION.
 - Datos personales: NOMBRE y CUIT.
 
 Estructura relevada:

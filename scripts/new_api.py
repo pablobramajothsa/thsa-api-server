@@ -825,6 +825,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Registrado en {REGISTRY.relative_to(ROOT)} (VIEW_MODULES)")
     elif not args.no_register:
         print(f"[AVISO] agregar '{plan.resource}' a VIEW_MODULES en {REGISTRY.relative_to(ROOT)}")
+    if registered:
+        # La skill de Claude (skill/thsa-api-server) documenta los endpoints: se regenera ya.
+        generador = ROOT / "scripts" / "generar_skill.py"
+        resultado = subprocess.run([sys.executable, str(generador), "--instalar"], check=False)  # noqa: S603
+        if resultado.returncode != 0:
+            print(
+                "[AVISO] no se pudo regenerar la skill: correr scripts/generar_skill.py --instalar"
+            )
     grant_owner = plan.schema or "&&owner_schema"
     print("\nPasos siguientes (docs/GUIA_NUEVA_API.md):")
     print(f"  1. Revisar {router_path.relative_to(ROOT)}: orden, filtros y datos personales.")

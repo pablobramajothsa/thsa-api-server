@@ -43,6 +43,9 @@ class Producto(BaseModel):
 
 MODEL = Producto
 
+# Ejemplo sin vista real: no se publica en la skill (scripts/generar_skill.py).
+EJEMPLO = True
+
 router = APIRouter(prefix="/v1/productos", tags=["productos"], dependencies=[Depends(require_user)])
 
 

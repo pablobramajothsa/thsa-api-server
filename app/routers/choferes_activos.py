@@ -4,7 +4,8 @@ Choferes activos.
 
 Relevada el 11/11/2026 en la base de prueba (Oracle 11.2.0.4).
 - ATENCIÓN: la vista devolvía lo mismo que IA_CHOFERES (54810 filas, incluidas 12567 con
-  ACTIVO = "No"). Revisar la definición de la vista con quien la mantiene.
+  ACTIVO = "No"). Revisar la definición de la vista con quien la mantiene. Mientras
+  tanto, para choferes activos usar `/v1/choferes` con activo=Si.
 - Mismo contenido y criterios que app/routers/choferes.py (CODIGO texto, filas
   repetidas idénticas, relleno en PRO_EMPRESA_TRANSPORTE, datos personales).
 

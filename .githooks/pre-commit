@@ -1,0 +1,15 @@
+#!/bin/sh
+# Regenera la skill de Claude (skill/thsa-api-server) cuando el commit toca la API, la agrega
+# al commit y la reinstala en ~/.claude/skills. Activar una vez en cada clon con:
+#     git config core.hooksPath .githooks
+if git diff --cached --name-only | grep -qE '^(app/|skill_fuente/|scripts/generar_skill\.py)'; then
+    PY=.venv/Scripts/python.exe
+    [ -x "$PY" ] || PY=.venv/bin/python
+    [ -x "$PY" ] || PY=python
+    echo "pre-commit: regenerando la skill thsa-api-server..."
+    PYTHONIOENCODING=utf-8 "$PY" scripts/generar_skill.py --instalar || {
+        echo "pre-commit: no se pudo regenerar la skill (ver el error de arriba)"
+        exit 1
+    }
+    git add skill/
+fi

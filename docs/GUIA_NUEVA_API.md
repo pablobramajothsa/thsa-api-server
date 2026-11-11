@@ -162,6 +162,11 @@ sinónimo.
    fuera de la lista blanca (422). La colección ya hace el login sola.
 3. Actualizar la tabla de endpoints del `README.md`.
 
+4. La skill de Claude (`skill/thsa-api-server`) se regenera sola al crear la API con
+   `new_api.py` y en cada commit (hook `.githooks/pre-commit`). Si se editó el router a
+   mano: `.venv\Scripts\python scripts\generar_skill.py --instalar`. Las notas del
+   docstring del router (segundo párrafo = descripción) aparecen en la skill.
+
 ---
 
 ## Checklist
@@ -175,6 +180,7 @@ sinónimo.
 - [ ] Probado en `/docs` contra la base de prueba
 - [ ] Requests agregados a la colección de Postman
 - [ ] Endpoint agregado al `README.md`
+- [ ] Skill regenerada (`tests/test_skill.py` pasa)
 
 ---
 

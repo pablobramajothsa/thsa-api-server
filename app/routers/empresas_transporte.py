@@ -5,6 +5,8 @@ Maestro de empresas de transporte.
 Relevada el 11/11/2026 en la base de prueba (Oracle 11.2.0.4).
 - CODIGO es texto (solo dígitos, sin relleno) y único: 23407 filas.
 - ACTIVO: "Si" o "No".
+- ZONA es un código corto, sin ceros a la izquierda ni relleno (p. ej. "1" = Carlos
+  Casares); el nombre viene en ZONA_DESCRIPCION.
 - CUIT puede ser un dato personal (CUIT de persona física).
 
 Estructura relevada:
