@@ -3261,6 +3261,247 @@
       ]
     },
     {
+      "name": "Padrón SISA (SYSADMIN.IA_PADRON_SISA)",
+      "item": [
+        {
+          "name": "Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado paginado y ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa?page=2&limit=10&sort=razon_social&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "razon_social"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa?codigo_categoria=1&situacion_categoria=NI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa"
+              ],
+              "query": [
+                {
+                  "key": "codigo_categoria",
+                  "value": "1"
+                },
+                {
+                  "key": "situacion_categoria",
+                  "value": "NI"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa/20000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa",
+                "20000000001"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Lista con al menos una fila\", () => pm.expect(b).to.be.an(\"array\").that.is.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa/999999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa",
+                "999999999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404 o 500\", () => pm.expect([404, 500]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort fuera de lista blanca → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/padron-sisa?sort=no_existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "padron-sisa"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "no_existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Productos",
       "item": [
         {

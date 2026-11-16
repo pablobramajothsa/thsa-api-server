@@ -77,6 +77,7 @@ opciones.
 | `--detail-list` | El id se repite: el detalle devuelve una lista. Con `--from-db` se detecta solo. |
 | `--detail-one` | El id se repite solo en filas idénticas: el detalle devuelve una fila. |
 | `--no-detail` | Sin endpoint de detalle (vistas sin id útil: se consulta con filtros). |
+| `--exclude COL` | Columna que no se publica (repetible), p. ej. datos sensibles como `CBU`. Queda anotada en el docstring. |
 | `--model` | Nombre de la clase Pydantic (default: recurso en CamelCase). |
 
 Mapeo de tipos que aplica el generador:

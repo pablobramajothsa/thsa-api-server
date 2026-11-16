@@ -2934,6 +2934,253 @@
           }
         }
       }
+    },
+    "/v1/padron-sisa": {
+      "get": {
+        "tags": [
+          "padron_sisa"
+        ],
+        "summary": "Listar Padron Sisa",
+        "operationId": "listar_padron_sisa_v1_padron_sisa_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cuit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "CUIT numérico, sin guiones",
+              "title": "Cuit"
+            },
+            "description": "CUIT numérico, sin guiones"
+          },
+          {
+            "name": "codigo_entidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código del productor (como en /v1/productores)",
+              "title": "Codigo Entidad"
+            },
+            "description": "Código del productor (como en /v1/productores)"
+          },
+          {
+            "name": "codigo_categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "1 productor, 2 corredor, 6 acopiador",
+              "title": "Codigo Categoria"
+            },
+            "description": "1 productor, 2 corredor, 6 acopiador"
+          },
+          {
+            "name": "situacion_categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "NI o AL",
+              "title": "Situacion Categoria"
+            },
+            "description": "NI o AL"
+          },
+          {
+            "name": "estado_cuit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "0 o 1",
+              "title": "Estado Cuit"
+            },
+            "description": "0 o 1"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "cuit",
+                "razon_social",
+                "codigo_entidad",
+                "codigo_categoria"
+              ],
+              "type": "string",
+              "default": "cuit",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Order"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Registros por página (1 a 100)",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Registros por página (1 a 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PadronSisa_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/padron-sisa/{cuit}": {
+      "get": {
+        "tags": [
+          "padron_sisa"
+        ],
+        "summary": "Obtener Padron Sisa",
+        "description": "Todas las filas con ese id. 404 si no existe.",
+        "operationId": "obtener_padron_sisa_v1_padron_sisa__cuit__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cuit",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 999999999999,
+              "minimum": 1,
+              "title": "Cuit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PadronSisa"
+                  },
+                  "title": "Response Obtener Padron Sisa V1 Padron Sisa  Cuit  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6650,6 +6897,214 @@
         ],
         "title": "ImpuestoRegimen"
       },
+      "PadronSisa": {
+        "properties": {
+          "cuit": {
+            "type": "integer",
+            "title": "Cuit"
+          },
+          "razon_social": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razon Social"
+          },
+          "estado_cuit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estado Cuit"
+          },
+          "fecha_vigencia_estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Vigencia Estado"
+          },
+          "fecha_notif_dfe_estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Notif Dfe Estado"
+          },
+          "fecha_actualizacion_cbu": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Actualizacion Cbu"
+          },
+          "codigo_categoria": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Categoria"
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "situacion_categoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacion Categoria"
+          },
+          "fecha_vigencia_categoria": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Vigencia Categoria"
+          },
+          "fecha_notif_dfe_categoria": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Notif Dfe Categoria"
+          },
+          "observaciones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observaciones"
+          },
+          "fecha_generacion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Generacion"
+          },
+          "fecha_control": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Control"
+          },
+          "fecha_cambio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha Cambio"
+          },
+          "tipo_entidad": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Entidad"
+          },
+          "codigo_entidad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Entidad"
+          },
+          "consumo_propio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumo Propio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cuit"
+        ],
+        "title": "PadronSisa"
+      },
       "Page_CampoPlantaDistancia_": {
         "properties": {
           "page": {
@@ -6959,6 +7414,37 @@
           "data"
         ],
         "title": "Page[ImpuestoRegimen]"
+      },
+      "Page_PadronSisa_": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PadronSisa"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "data"
+        ],
+        "title": "Page[PadronSisa]"
       },
       "Page_Planta_": {
         "properties": {

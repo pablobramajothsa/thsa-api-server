@@ -24,6 +24,7 @@ Opciones:
     --detail-list         el id se repite: el detalle devuelve una lista (con --from-db se detecta)
     --detail-one          el id se repite solo en filas idénticas: el detalle devuelve una fila
     --no-detail           sin endpoint de detalle (solo listado con filtros)
+    --exclude COLUMNA     columna de la vista que no se publica (repetible; datos sensibles)
     --model NOMBRE        nombre de la clase Pydantic (default: recurso en CamelCase)
     --dry-run             mostrar el router por pantalla sin escribir nada
     --no-register         no agregar el módulo a app/routers/__init__.py
@@ -39,7 +40,7 @@ import keyword
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -213,6 +214,7 @@ class Plan:
     detail: str  # "one" | "list" | "none"
     key: list[Column]
     sort: list[Column]
+    excluded: list[Column] = field(default_factory=list)
 
     @property
     def detail_list(self) -> bool:
@@ -341,6 +343,10 @@ def render_router(plan: Plan) -> str:
         query_names.insert(0, "Filter")
 
     structure = "\n".join(f"    {c.describe()}" for c in plan.columns)
+    if plan.excluded:
+        structure += "\n\nColumnas de la vista que NO se publican (--exclude):\n" + "\n".join(
+            f"    {c.describe()}" for c in plan.excluded
+        )
     out: list[str] = [
         f'"""Vista {plan.source}.',
         "",
@@ -721,6 +727,16 @@ def build_plan(args: argparse.Namespace) -> Plan:
 
 
 def _plan(args, view, schema, columns, db, owner) -> Plan:
+    # --exclude: columnas de la vista que no se publican (datos sensibles, etc.).
+    nombres = {c.name for c in columns}
+    excluidas = [name.upper() for name in args.exclude]
+    for name in excluidas:
+        if name not in nombres:
+            raise ScaffoldError(f"--exclude {name}: la columna no está en la vista")
+    excluded = [c for c in columns if c.name in excluidas]
+    columns = [c for c in columns if c.name not in excluidas]
+    if not columns:
+        raise ScaffoldError("--exclude dejó la vista sin columnas")
 
     by_name = {c.name: c for c in columns}
 
@@ -763,6 +779,7 @@ def _plan(args, view, schema, columns, db, owner) -> Plan:
         detail=detail,
         key=key,
         sort=[pick(name) for name in args.sort],
+        excluded=excluded,
     )
 
 
@@ -783,6 +800,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--detail-list", action="store_true")
     parser.add_argument("--detail-one", action="store_true")
     parser.add_argument("--no-detail", action="store_true")
+    parser.add_argument("--exclude", action="append", default=[])
     parser.add_argument("--model")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-register", action="store_true")

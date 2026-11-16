@@ -86,6 +86,7 @@ GRANT SELECT ON &&owner_schema..IA_EMPRESA_TRANSPORTE          TO &&api_user;
 GRANT SELECT ON &&owner_schema..IA_IMPUESTOS_REGIMENES         TO &&api_user;
 GRANT SELECT ON &&owner_schema..IA_PLANTAS                     TO &&api_user;
 GRANT SELECT ON &&owner_schema..IA_PRODUCTORES                 TO &&api_user;
+GRANT SELECT ON &&owner_schema..IA_PADRON_SISA                 TO &&api_user;
 -- Vistas de ejemplo (V_PRODUCTOS, V_CLIENTES): no existen en la base; descomentar
 -- solo si se crean, porque un GRANT sobre una vista inexistente corta el script.
 -- GRANT SELECT ON &&owner_schema..V_PRODUCTOS TO &&api_user;

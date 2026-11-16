@@ -21,7 +21,7 @@ En Bash (Git Bash) usar `./.venv/Scripts/python.exe` y exportar `PYTHONIOENCODIN
 
 Seguir `docs/GUIA_NUEVA_API.md`. Resumen:
 
-1. `scripts/new_api.py <recurso> --view <VISTA> --from-db|--columns ... [--id --key --sort --filter --trim --date-filter --detail-one|--detail-list|--no-detail]`
+1. `scripts/new_api.py <recurso> --view <VISTA> --from-db|--columns ... [--id --key --sort --filter --trim --date-filter --detail-one|--detail-list|--no-detail --exclude]`
    genera `app/routers/<recurso>.py` + `tests/test_<recurso>.py` y lo registra en
    `VIEW_MODULES` (`app/routers/__init__.py`).
 2. Revisar el router: recortar `sort_columns`/`SortField`, filtros, `tiebreak_columns` si el

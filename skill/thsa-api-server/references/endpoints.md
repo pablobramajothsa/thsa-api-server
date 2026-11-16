@@ -21,6 +21,7 @@ tabla de cada recurso.
 - [Regímenes de impuestos (retenciones y percepciones) — `/v1/impuestos-regimenes`](#regmenes-de-impuestos-retenciones-y-percepciones--v1impuestos-regimenes)
 - [Plantas — `/v1/plantas`](#plantas--v1plantas)
 - [Maestro de productores — `/v1/productores`](#maestro-de-productores--v1productores)
+- [Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador) — `/v1/padron-sisa`](#padrn-sisa-de-afip-sistema-de-informacin-simplificado-agrcola-estado-de-cada-cuit-en-el-padrn-y-su-categora-productor-corredor-acopiador--v1padron-sisa)
 
 ---
 
@@ -874,3 +875,71 @@ Vista `IA_PRODUCTORES`. Maestro de productores.
 | `categoria` | entero o null |
 | `categoria_nombre` | texto o null |
 | `activo` | texto o null |
+
+---
+
+## Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador) — `/v1/padron-sisa`
+
+Vista `IA_PADRON_SISA`. Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador).
+
+**Notas**
+
+- ATENCIÓN: es una foto del padrón generada el 05/10/2023 (FECHA_GENERACION); no está
+  actualizada. Confirmar con quien mantiene la vista si se va a refrescar.
+- Clave única (CUIT, CODIGO_ENTIDAD, CODIGO_CATEGORIA): 16720 filas, 14910 CUIT. Un mismo
+  CUIT puede figurar como productor y como corredor y con varios códigos de entidad (hasta
+  556 filas para un CUIT), por eso el detalle por CUIT devuelve una lista.
+- CUIT es numérico, sin guiones (30715648225); en /v1/productores y /v1/choferes es texto
+  con guiones ("30-71564822-5").
+- CODIGO_ENTIDAD es el código del productor: viene con espacios de relleno ("  49653"),
+  los filtros comparan con TRIM y la respuesta lo devuelve recortado; coincide con
+  CODIGO de /v1/productores en 16391 de 16720 filas.
+- CODIGO_CATEGORIA / CATEGORIA: 1 PRODUCTOR, 2 CORREDOR, 6 ACOPIADOR.
+- ESTADO_CUIT: 0 (16717 filas) o 1 (3); SITUACION_CATEGORIA: "NI" (16717) o "AL" (3).
+  Significado según el padrón de AFIP, a confirmar.
+- OBSERVACIONES y CONSUMO_PROPIO estaban vacías; TIPO_ENTIDAD siempre 3.
+- No se publica CBU (cuenta bancaria): dato financiero sensible. Si algún sistema lo
+  necesita, agregarlo a SPEC.columns y al modelo.
+- Columnas de la vista que NO se publican (--exclude):
+    CBU VARCHAR2(27)
+
+### `GET /v1/padron-sisa` — listado paginado
+
+| Parámetro | Tipo | Valores / límites | Descripción |
+|---|---|---|---|
+| `cuit` | entero | ≥ 0 | CUIT numérico, sin guiones |
+| `codigo_entidad` | texto | 1 a 20 caracteres | Código del productor (como en /v1/productores) |
+| `codigo_categoria` | entero | ≥ 0 | 1 productor, 2 corredor, 6 acopiador |
+| `situacion_categoria` | texto | 1 a 2 caracteres | NI o AL |
+| `estado_cuit` | entero | ≥ 0 | 0 o 1 |
+| `sort` | texto | `cuit` (default), `razon_social`, `codigo_entidad`, `codigo_categoria` | Columna de orden |
+| `order` | texto | `asc` (default), `desc` | Dirección del orden |
+| `page` | entero | ≥ 1, ≤ 100000, default `1` | Número de página (desde 1) |
+| `limit` | entero | ≥ 1, ≤ 100, default `20` | Registros por página (1 a 100) |
+
+### `GET /v1/padron-sisa/{cuit}` — detalle
+
+`cuit`: entero, ≥ 1, ≤ 999999999999. Devuelve una **lista** con todas las filas de ese valor; `404` si no existe.
+
+### Campos de cada fila
+
+| Campo | Tipo |
+|---|---|
+| `cuit` | entero |
+| `razon_social` | texto o null |
+| `estado_cuit` | entero o null |
+| `fecha_vigencia_estado` | fecha y hora (ISO 8601) o null |
+| `fecha_notif_dfe_estado` | fecha y hora (ISO 8601) o null |
+| `fecha_actualizacion_cbu` | fecha y hora (ISO 8601) o null |
+| `codigo_categoria` | entero o null |
+| `categoria` | texto o null |
+| `situacion_categoria` | texto o null |
+| `fecha_vigencia_categoria` | fecha y hora (ISO 8601) o null |
+| `fecha_notif_dfe_categoria` | fecha y hora (ISO 8601) o null |
+| `observaciones` | texto o null |
+| `fecha_generacion` | fecha y hora (ISO 8601) o null |
+| `fecha_control` | fecha y hora (ISO 8601) o null |
+| `fecha_cambio` | fecha y hora (ISO 8601) o null |
+| `tipo_entidad` | entero o null |
+| `codigo_entidad` | texto o null |
+| `consumo_propio` | texto o null |

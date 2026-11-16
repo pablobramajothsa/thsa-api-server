@@ -159,6 +159,7 @@ crea en el primer request que logre conectar.
 | `GET /v1/impuestos-regimenes`, `/{rgi_codigo_regimen}` | sí | `IA_IMPUESTOS_REGIMENES`. Filtros: `rgi_codigo_impuesto`, `rgi_tipo_operacion`, `rgi_provincia`, `rgi_habilitado`. |
 | `GET /v1/plantas`, `/{pla_planta}` | sí | `IA_PLANTAS`. Filtros: `pla_inactivo`, `pla_codigo_postal`. |
 | `GET /v1/productores`, `/{codigo}` | sí | `IA_PRODUCTORES`. Filtros: `cuit`, `comercial_codigo`, `zona`, `categoria`, `activo`. |
+| `GET /v1/padron-sisa`, `/{cuit}` | sí | `IA_PADRON_SISA`: padrón SISA de AFIP (foto del 05/10/2023). Filtros: `cuit`, `codigo_entidad`, `codigo_categoria`, `situacion_categoria`, `estado_cuit`. Detalle por CUIT: lista. Sin `CBU`. |
 | `GET /v1/productos` | sí | Listado paginado de `V_PRODUCTOS`. |
 | `GET /v1/productos/{id}` | sí | Detalle por id; 404 si no existe. |
 | `GET /v1/clientes` | sí | Listado paginado de `V_CLIENTES`. |
