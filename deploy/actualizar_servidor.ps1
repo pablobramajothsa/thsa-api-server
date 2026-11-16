@@ -13,7 +13,7 @@
 #>
 [CmdletBinding()]
 param(
-    [int]$Puerto = 8001,
+    [int]$Puerto = 8002,
     [string]$Servicio = "ThsaApiServer",
     [string]$Nssm = ""
 )

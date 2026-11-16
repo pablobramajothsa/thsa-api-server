@@ -420,7 +420,7 @@ Para un request armado a mano: `POST {{baseUrl}}/v1/auth/token`, pestaña *Body*
 
 ### Para dejarlo listo en un servidor
 
-1. **Despliegue**: el servidor de testing (`192.168.16.39:8001`) tiene instalador propio,
+1. **Despliegue**: el servidor de testing (`192.168.16.39:8002`) tiene instalador propio,
    ver `docs/INSTALACION_SERVIDOR.md`. Para producción: elegir proxy inverso con HTTPS (IIS con URL Rewrite + ARR, Nginx o
    Apache), redirección HTTP→HTTPS, dominio, certificado TLS y, si corresponde, lista blanca
    de IPs. Correr la API como servicio (NSSM/WinSW en Windows, systemd en Linux) con uvicorn

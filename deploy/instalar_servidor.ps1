@@ -22,7 +22,7 @@
 #>
 [CmdletBinding()]
 param(
-    [int]$Puerto = 8001,
+    [int]$Puerto = 8002,
     [string]$Servicio = "ThsaApiServer",
     [string]$Nssm = "",
     # LocalService: cuenta con pocos privilegios (recomendado). LocalSystem si hubiera
@@ -234,7 +234,7 @@ if ($enUso) {
         if (Esperar-Puerto-Libre 10) { Falla "No se pudo liberar el puerto $Puerto (PID $procId)" }
         Ok "Puerto $Puerto liberado"
     } else {
-        Falla "El puerto $Puerto lo usa OTRA aplicacion (ver arriba). Usar otro puerto, p. ej.: -Puerto 8002"
+        Falla "El puerto $Puerto lo usa OTRA aplicacion (ver arriba). Usar otro puerto, p. ej.: -Puerto 8003"
     }
 }
 

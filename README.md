@@ -362,7 +362,7 @@ En `postman/` está la colección `apis_server.postman_collection.json`. Para us
 
 ## Despliegue
 
-**Servidor de testing** (`192.168.16.39`, puerto 8001, servicio de Windows con NSSM): se
+**Servidor de testing** (`192.168.16.39`, puerto 8002, servicio de Windows con NSSM): se
 instala en un paso con `deploy\instalar_todo.ps1` y se actualiza con
 `deploy\actualizar_servidor.ps1`. Ver [docs/INSTALACION_SERVIDOR.md](docs/INSTALACION_SERVIDOR.md).
 

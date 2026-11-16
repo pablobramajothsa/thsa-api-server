@@ -3,8 +3,8 @@
 | Dato | Valor |
 |---|---|
 | Servidor | `192.168.16.39` (`TH-SRV-PPRD.THSA.LOCAL`), Windows con IIS 10 en los puertos 80/443 |
-| Puerto de la API | **8001** (el 8000 lo usa la Calculadora de Huella de Carbono) |
-| URL | `http://192.168.16.39:8001` (docs: `http://192.168.16.39:8001/docs`) |
+| Puerto de la API | **8002** (el 8000 lo usa la Calculadora de Huella de Carbono y el 8001 otra aplicación Python) |
+| URL | `http://192.168.16.39:8002` (docs: `http://192.168.16.39:8002/docs`) |
 | Carpeta sugerida | `C:\apps\thsa-api-server` |
 | Servicio de Windows | `ThsaApiServer`, con NSSM, arranque automático, cuenta `LocalService` |
 | Logs | `C:\apps\thsa-api-server\logs\api.log` (JSON, rota cada 10 MB) |
@@ -167,13 +167,13 @@ El instalador:
 2. crea `.venv` e instala `requirements.txt`;
 3. descarga `ojdbc8-19.27.0.0.jar` de Maven Central y verifica su SHA-1;
 4. prueba la conexión a Oracle desde el servidor;
-5. crea (o actualiza) el servicio `ThsaApiServer` con NSSM: uvicorn en `0.0.0.0:8001`,
+5. crea (o actualiza) el servicio `ThsaApiServer` con NSSM: uvicorn en `0.0.0.0:8002`,
    arranque automático, reinicio si se cae, logs con rotación, cuenta `LocalService` con
    lectura sobre la carpeta y escritura solo en `logs\`;
-6. abre el puerto 8001 en el firewall (perfiles Dominio y Privado);
+6. abre el puerto 8002 en el firewall (perfiles Dominio y Privado);
 7. arranca el servicio y comprueba `GET /health`.
 
-Opciones: `-Puerto 8002`, `-Cuenta LocalSystem` (si `LocalService` tuviera problemas de
+Opciones: `-Puerto <otro>` (si el 8002 estuviera ocupado), `-Cuenta LocalSystem` (si `LocalService` tuviera problemas de
 permisos), `-Nssm <ruta a nssm.exe>`.
 
 ## 5. Crear los usuarios de la API
@@ -186,9 +186,9 @@ No hace falta reiniciar: la API relee `users.json` sola.
 
 ## 6. Probar desde otra PC
 
-- `http://192.168.16.39:8001/health` → `{"status":"ok"}`
-- `http://192.168.16.39:8001/docs` → **Authorize** con el usuario creado.
-- Postman: un environment con `baseUrl = http://192.168.16.39:8001` y el usuario creado.
+- `http://192.168.16.39:8002/health` → `{"status":"ok"}`
+- `http://192.168.16.39:8002/docs` → **Authorize** con el usuario creado.
+- Postman: un environment con `baseUrl = http://192.168.16.39:8002` y el usuario creado.
 
 ---
 
@@ -201,7 +201,7 @@ No hace falta reiniciar: la API relee `users.json` sola.
 | Ver logs | `Get-Content logs\api.log -Tail 50 -Wait` |
 | Actualizar a la última versión | `powershell -ExecutionPolicy Bypass -File deploy\actualizar_servidor.ps1` |
 | Usuarios | `.venv\Scripts\python scripts\manage_users.py list` / `add` / `disable` / `passwd` |
-| Desinstalar | `C:\nssm\nssm.exe remove ThsaApiServer confirm` y `Remove-NetFirewallRule -DisplayName "THSA API Server (TCP 8001)"` |
+| Desinstalar | `C:\nssm\nssm.exe remove ThsaApiServer confirm` y `Remove-NetFirewallRule -DisplayName "THSA API Server (TCP 8002)"` |
 
 `actualizar_servidor.ps1` hace `git pull`, actualiza dependencias, reinicia el servicio y
 comprueba `/health`. No toca `.env`, `users.json` ni la configuración del servicio; si

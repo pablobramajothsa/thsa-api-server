@@ -26,7 +26,7 @@ dice acá es lo que la API acepta hoy.
 
 | Entorno | URL base | Notas |
 |---|---|---|
-| Testing | `http://192.168.16.39:8001` | Servidor `TH-SRV-PPRD`, red interna. HTTP sin cifrar. |
+| Testing | `http://192.168.16.39:8002` | Servidor `TH-SRV-PPRD`, red interna. HTTP sin cifrar. |
 | Local (desarrollo de la API) | `http://127.0.0.1:8000` | Solo en la PC donde corre `run_local.bat`. |
 | Producción | — | Pendiente (irá detrás de IIS con HTTPS). |
 
@@ -42,7 +42,7 @@ Oracle. En el código cliente leelas de variables de entorno (nunca escritas en 
 en el repositorio):
 
 ```
-THSA_API_URL=http://192.168.16.39:8001
+THSA_API_URL=http://192.168.16.39:8002
 THSA_API_USER=<usuario de la API>
 THSA_API_PASSWORD=<contraseña>
 ```

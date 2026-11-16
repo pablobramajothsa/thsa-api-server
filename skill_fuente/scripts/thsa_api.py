@@ -2,7 +2,7 @@
 
 Copiar este archivo al proyecto que consume la API. Credenciales por variables de entorno:
 
-    THSA_API_URL=http://192.168.16.39:8001
+    THSA_API_URL=http://192.168.16.39:8002
     THSA_API_USER=<usuario de la API>
     THSA_API_PASSWORD=<contraseña>
 
@@ -57,7 +57,7 @@ class ClienteThsa:
         timeout: float = 30.0,
         reintentos_429: int = 3,
     ) -> None:
-        self.url = (url or os.environ.get("THSA_API_URL") or "http://192.168.16.39:8001").rstrip(
+        self.url = (url or os.environ.get("THSA_API_URL") or "http://192.168.16.39:8002").rstrip(
             "/"
         )
         self.usuario = usuario or os.environ.get("THSA_API_USER")

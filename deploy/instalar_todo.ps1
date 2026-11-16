@@ -25,7 +25,7 @@
 param(
     [string]$Carpeta = "C:\apps\thsa-api-server",
     [string]$Repo = "https://github.com/pablobramajothsa/thsa-api-server.git",
-    [int]$Puerto = 8001,
+    [int]$Puerto = 8002,
     [string]$JdbcUrl = "jdbc:oracle:thin:@192.168.16.248:1521:BASE",
     [string]$Esquema = "SYSADMIN",
     [switch]$Simular
