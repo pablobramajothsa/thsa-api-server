@@ -28,6 +28,7 @@ from app.routers import (
     empresas_transporte,
     health,
     impuestos_regimenes,
+    monitoreo_cupos_contratos,
     padron_sisa,
     plantas,
     productores,
@@ -55,4 +56,5 @@ VIEW_MODULES: tuple[ModuleType, ...] = (
     plantas,
     productores,
     padron_sisa,
+    monitoreo_cupos_contratos,
 )

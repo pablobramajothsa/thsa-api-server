@@ -3181,6 +3181,255 @@
           }
         }
       }
+    },
+    "/v1/monitoreo-cupos-contratos": {
+      "get": {
+        "tags": [
+          "monitoreo_cupos_contratos"
+        ],
+        "summary": "Listar Monitoreo Cupos Contratos",
+        "operationId": "listar_monitoreo_cupos_contratos_v1_monitoreo_cupos_contratos_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "especie",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código de 4 letras: MAIZ, SOJA, GIRA, TRIG...",
+              "title": "Especie"
+            },
+            "description": "Código de 4 letras: MAIZ, SOJA, GIRA, TRIG..."
+          },
+          {
+            "name": "cosecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "4 dígitos, p. ej. 2526",
+              "title": "Cosecha"
+            },
+            "description": "4 dígitos, p. ej. 2526"
+          },
+          {
+            "name": "pde_codigo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código del destino (p. ej. 253 Ingeniero White)",
+              "title": "Pde Codigo"
+            },
+            "description": "Código del destino (p. ej. 253 Ingeniero White)"
+          },
+          {
+            "name": "cnt_comprador",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código del comprador, sin relleno",
+              "title": "Cnt Comprador"
+            },
+            "description": "Código del comprador, sin relleno"
+          },
+          {
+            "name": "transporte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 15
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ambos, Camión o Barco",
+              "title": "Transporte"
+            },
+            "description": "Ambos, Camión o Barco"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "cnt_numero",
+                "especie",
+                "cosecha",
+                "comprador",
+                "destino",
+                "cnv_fecha_entrega_hasta",
+                "kg_pendiente_entregar"
+              ],
+              "type": "string",
+              "default": "cnt_numero",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Order"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "description": "Número de página (desde 1)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Número de página (desde 1)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Registros por página (1 a 100)",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Registros por página (1 a 100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MonitoreoCupoContrato_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/monitoreo-cupos-contratos/{cnt_numero}": {
+      "get": {
+        "tags": [
+          "monitoreo_cupos_contratos"
+        ],
+        "summary": "Obtener Monitoreo Cupos Contratos",
+        "operationId": "obtener_monitoreo_cupos_contratos_v1_monitoreo_cupos_contratos__cnt_numero__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cnt_numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 15,
+              "pattern": "^[A-Za-z0-9]+$",
+              "title": "Cnt Numero"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoreoCupoContrato"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6897,6 +7146,714 @@
         ],
         "title": "ImpuestoRegimen"
       },
+      "MonitoreoCupoContrato": {
+        "properties": {
+          "pk_comprobante": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pk Comprobante"
+          },
+          "productor_corredor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productor Corredor"
+          },
+          "comprador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprador"
+          },
+          "destino": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destino"
+          },
+          "localidad_origen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Localidad Origen"
+          },
+          "kilos_cupeables": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Cupeables"
+          },
+          "tn_cupeables": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tn Cupeables"
+          },
+          "especie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especie"
+          },
+          "transporte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporte"
+          },
+          "cnt_tipo_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnt Tipo Contrato"
+          },
+          "cnt_numero": {
+            "type": "string",
+            "title": "Cnt Numero"
+          },
+          "pde_codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pde Codigo"
+          },
+          "cosecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cosecha"
+          },
+          "kg_pendiente_entregar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Pendiente Entregar"
+          },
+          "kg_asignados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Asignados"
+          },
+          "tn_asignados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tn Asignados"
+          },
+          "kg_aplicados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Aplicados"
+          },
+          "cantidad_cupos_asignados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Asignados"
+          },
+          "cantidad_cupos_aplicados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Aplicados"
+          },
+          "cantidad_cupos_pactados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Pactados"
+          },
+          "cantidad_cup_env_sin_descargar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cup Env Sin Descargar"
+          },
+          "cantidad_cupos_descargado_neto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Descargado Neto"
+          },
+          "kilos_pactados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Pactados"
+          },
+          "tn_pactados": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tn Pactados"
+          },
+          "kilos_enviados_sin_descargar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Enviados Sin Descargar"
+          },
+          "tn_enviados_sin_descargar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tn Enviados Sin Descargar"
+          },
+          "kilos_descargados_neto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Descargados Neto"
+          },
+          "tn_descargados_neto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tn Descargados Neto"
+          },
+          "especie_cosecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Especie Cosecha"
+          },
+          "seccion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seccion"
+          },
+          "confirmacion_comp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmacion Comp"
+          },
+          "comprobante_cp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comprobante Cp"
+          },
+          "enviado_sin_desc_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviado Sin Desc Contrato"
+          },
+          "descargado_neto_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descargado Neto Contrato"
+          },
+          "aplicados_confirmacion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aplicados Confirmacion"
+          },
+          "aplicados_confirmacion_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aplicados Confirmacion Total"
+          },
+          "enviado_sin_desc_contrato_prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviado Sin Desc Contrato Prop"
+          },
+          "descargado_neto_contrato_prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descargado Neto Contrato Prop"
+          },
+          "kilos_asignados_2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Asignados 2"
+          },
+          "kilos_aplicados_2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Aplicados 2"
+          },
+          "cnv_fecha_entrega_desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnv Fecha Entrega Desde"
+          },
+          "cnv_fecha_entrega_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnv Fecha Entrega Hasta"
+          },
+          "cnv_campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnv Campo"
+          },
+          "cam_descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cam Descripcion"
+          },
+          "cantidad_cupos_pendientes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Pendientes"
+          },
+          "cantidad_cupos_sin_asignar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos Sin Asignar"
+          },
+          "cup_fecha_entrega": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cup Fecha Entrega"
+          },
+          "cantidad_cupos_x_entrega": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cantidad Cupos X Entrega"
+          },
+          "kilos_cupos_x_entrega": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilos Cupos X Entrega"
+          },
+          "cnt_destinatario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnt Destinatario"
+          },
+          "cnt_comprador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnt Comprador"
+          },
+          "cup_comprador_reporte_cp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cup Comprador Reporte Cp"
+          },
+          "nombre_comprador_reporte_cp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Comprador Reporte Cp"
+          },
+          "cup_corredor_reporte_cp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cup Corredor Reporte Cp"
+          },
+          "nombre_corredor_reporte_cp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Corredor Reporte Cp"
+          },
+          "cup_destinatario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cup Destinatario"
+          },
+          "nombre_destinatario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Destinatario"
+          },
+          "cup_lugar_descarga": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cup Lugar Descarga"
+          },
+          "nombre_lugares_descarga": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Lugares Descarga"
+          },
+          "toc_descripcion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toc Descripcion"
+          },
+          "cnt_contrato_comprador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnt Contrato Comprador"
+          },
+          "cnt_contrato_corredor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnt Contrato Corredor"
+          },
+          "contrato_vigente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrato Vigente"
+          },
+          "condicion_contrato": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condicion Contrato"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cnt_numero"
+        ],
+        "title": "MonitoreoCupoContrato"
+      },
       "PadronSisa": {
         "properties": {
           "cuit": {
@@ -7414,6 +8371,37 @@
           "data"
         ],
         "title": "Page[ImpuestoRegimen]"
+      },
+      "Page_MonitoreoCupoContrato_": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoreoCupoContrato"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "data"
+        ],
+        "title": "Page[MonitoreoCupoContrato]"
       },
       "Page_PadronSisa_": {
         "properties": {

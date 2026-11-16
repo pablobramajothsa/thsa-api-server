@@ -188,3 +188,14 @@ def test_esquema_propio_invalido_falla_al_definirse():
 
     with pytest.raises(ValueError, match="identifier"):
         ViewSpec(view="V_X", columns=("ID",), id_column="ID", sort_columns={}, schema="A; DROP")
+
+
+def test_detalle_con_id_trim_compara_sin_relleno():
+    from app.query import ViewSpec, build_detail_sql
+
+    spec = ViewSpec(view="V_X", columns=("COD",), id_column="COD", sort_columns={}, id_trim=True)
+    sql, binds = build_detail_sql(spec, None, " 6364 ")
+    assert "WHERE TRIM(COD) = :item_id" in sql
+    assert binds == {"item_id": "6364"}
+    sin_trim = ViewSpec(view="V_X", columns=("COD",), id_column="COD", sort_columns={})
+    assert "WHERE COD = :item_id" in build_detail_sql(sin_trim, None, "6364")[0]

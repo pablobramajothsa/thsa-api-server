@@ -72,7 +72,7 @@ opciones.
 | `--key COL1,COL2` | Columnas que identifican una fila (empieza por el id). Desempatan el orden. |
 | `--sort COL` | Columna por la que se puede ordenar (repetible). Sin `--sort`, todas. |
 | `--filter COL` | Filtro de igualdad (repetible). Columnas de texto o enteras. |
-| `--trim` | Los filtros de texto comparan `TRIM(columna)`. |
+| `--trim` | Los filtros de texto comparan `TRIM(columna)`; si el id es de texto, el detalle también (`id_trim`). |
 | `--date-filter COL` | Agrega `fecha_desde` / `fecha_hasta` (inclusive) sobre una columna `DATE`. |
 | `--detail-list` | El id se repite: el detalle devuelve una lista. Con `--from-db` se detecta solo. |
 | `--detail-one` | El id se repite solo en filas idénticas: el detalle devuelve una fila. |

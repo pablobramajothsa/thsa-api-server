@@ -54,8 +54,10 @@ Seguir `docs/GUIA_NUEVA_API.md`. Resumen:
   nombre `:x`; el backend JDBC los convierte a `?`.
 - Esquema: `ViewSpec.schema` (por vista) > `VIEW_SCHEMA` (.env) > sinónimos.
 - Ids de detalle: enteros o códigos de texto (`CODIGO VARCHAR2`, path con `pattern`).
+  Si el código trae relleno, `ViewSpec(id_trim=True)` compara `TRIM(id)` (lo pone el
+  generador con `--trim` e id de texto).
   Vistas sin id útil (CATAC, compras) no tienen detalle: se consultan con filtros.
-- Vistas en la base de prueba: `SYSADMIN.IA_*`; hallazgos de cada una en el docstring de
+- Vistas en la base de prueba: `SYSADMIN.IA_*` y `SYSADMIN.VW_MONITOREO_CUPOS_CONTRATOS`; hallazgos de cada una en el docstring de
   su router y en `docs/DOCUMENTACION_PROYECTO.md` (5.1).
 - Columnas `CHAR`/padded: filtros con `Filter(..., trim=True)` y modelo con
   `ConfigDict(str_strip_whitespace=True)`.

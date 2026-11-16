@@ -3502,6 +3502,243 @@
       ]
     },
     {
+      "name": "Monitoreo de cupos por contrato (SYSADMIN.VW_MONITOREO_CUPOS_CONTRATOS)",
+      "item": [
+        {
+          "name": "Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado paginado y ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos?page=2&limit=10&sort=cnv_fecha_entrega_hasta&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "cnv_fecha_entrega_hasta"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos?especie=SOJA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos"
+              ],
+              "query": [
+                {
+                  "key": "especie",
+                  "value": "SOJA"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos/6364",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos",
+                "6364"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Objeto con cnt_numero\", () => pm.expect(b).to.have.property(\"cnt_numero\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos",
+                "99999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404 o 500\", () => pm.expect([404, 500]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort fuera de lista blanca → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/monitoreo-cupos-contratos?sort=no_existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "monitoreo-cupos-contratos"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "no_existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Productos",
       "item": [
         {

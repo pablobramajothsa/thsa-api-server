@@ -22,6 +22,7 @@ tabla de cada recurso.
 - [Plantas — `/v1/plantas`](#plantas--v1plantas)
 - [Maestro de productores — `/v1/productores`](#maestro-de-productores--v1productores)
 - [Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador) — `/v1/padron-sisa`](#padrn-sisa-de-afip-sistema-de-informacin-simplificado-agrcola-estado-de-cada-cuit-en-el-padrn-y-su-categora-productor-corredor-acopiador--v1padron-sisa)
+- [Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato — `/v1/monitoreo-cupos-contratos`](#monitoreo-de-cupos-por-contrato-de-venta-kilos-y-toneladas-pactados-asignados-enviados-sin-descargar-y-descargados-y-cantidad-de-cupos-por-contrato--v1monitoreo-cupos-contratos)
 
 ---
 
@@ -943,3 +944,114 @@ Vista `IA_PADRON_SISA`. Padrón SISA de AFIP (Sistema de Información Simplifica
 | `tipo_entidad` | entero o null |
 | `codigo_entidad` | texto o null |
 | `consumo_propio` | texto o null |
+
+---
+
+## Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato — `/v1/monitoreo-cupos-contratos`
+
+Vista `VW_MONITOREO_CUPOS_CONTRATOS`. Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato.
+
+**Notas**
+
+- Una fila por contrato de venta (CNT_TIPO_CONTRATO = "V") confirmado, no cumplido, no
+  cerrado y con fecha de entrega hasta de los últimos 180 días o futura (filtro de la vista).
+- CNT_NUMERO es la clave: texto de solo dígitos con espacios de relleno ("   6364"). El
+  detalle acepta el número sin relleno: /v1/monitoreo-cupos-contratos/6364.
+  PK_COMPROBANTE = CNT_TIPO_CONTRATO || CNT_NUMERO ("V   6364").
+- CNT_COMPRADOR (código del comprador) viene con relleno: filtros con TRIM. COMPRADOR,
+  DESTINO, PRODUCTOR_CORREDOR y LOCALIDAD_ORIGEN traen "código-nombre" ("8008-Molinos...").
+- ESPECIE es el código corto de 4 letras (MAIZ, SOJA, GIRA, TRIG...); COSECHA, 4 dígitos
+  (2526 = 2025/26); TRANSPORTE: "Ambos", "Camión" o "Barco".
+- ATENCIÓN: vista lenta. Con 110 contratos cada consulta tarda 3,5 a 5 s y cada request
+  hace dos (conteo y página): puede superar DB_CALL_TIMEOUT_MS (5 s). Usar filtros y
+  timeouts holgados en el cliente; conviene optimizar la vista o subir el timeout.
+- 27 columnas son VARCHAR2(0) (siempre nulas) y otras estaban vacías; se publican igual
+  para respetar la definición de la vista.
+- En la base de prueba SYSADMIN tenía 1 fila (la copia de SYSADMIN_PRUEBA, 110).
+
+### `GET /v1/monitoreo-cupos-contratos` — listado paginado
+
+| Parámetro | Tipo | Valores / límites | Descripción |
+|---|---|---|---|
+| `especie` | texto | 1 a 4 caracteres | Código de 4 letras: MAIZ, SOJA, GIRA, TRIG... |
+| `cosecha` | texto | 1 a 4 caracteres | 4 dígitos, p. ej. 2526 |
+| `pde_codigo` | texto | 1 a 5 caracteres | Código del destino (p. ej. 253 Ingeniero White) |
+| `cnt_comprador` | texto | 1 a 10 caracteres | Código del comprador, sin relleno |
+| `transporte` | texto | 1 a 15 caracteres | Ambos, Camión o Barco |
+| `sort` | texto | `cnt_numero` (default), `especie`, `cosecha`, `comprador`, `destino`, `cnv_fecha_entrega_hasta`, `kg_pendiente_entregar` | Columna de orden |
+| `order` | texto | `asc` (default), `desc` | Dirección del orden |
+| `page` | entero | ≥ 1, ≤ 100000, default `1` | Número de página (desde 1) |
+| `limit` | entero | ≥ 1, ≤ 100, default `20` | Registros por página (1 a 100) |
+
+### `GET /v1/monitoreo-cupos-contratos/{cnt_numero}` — detalle
+
+`cnt_numero`: texto, 1 a 15 caracteres, solo letras y números. Devuelve **un objeto** (una fila); `404` si no existe.
+
+### Campos de cada fila
+
+| Campo | Tipo |
+|---|---|
+| `pk_comprobante` | texto o null |
+| `productor_corredor` | texto o null |
+| `comprador` | texto o null |
+| `destino` | texto o null |
+| `localidad_origen` | texto o null |
+| `kilos_cupeables` | número o null |
+| `tn_cupeables` | número o null |
+| `especie` | texto o null |
+| `transporte` | texto o null |
+| `cnt_tipo_contrato` | texto o null |
+| `cnt_numero` | texto |
+| `pde_codigo` | texto o null |
+| `cosecha` | texto o null |
+| `kg_pendiente_entregar` | número o null |
+| `kg_asignados` | número o null |
+| `tn_asignados` | número o null |
+| `kg_aplicados` | número o null |
+| `cantidad_cupos_asignados` | número o null |
+| `cantidad_cupos_aplicados` | número o null |
+| `cantidad_cupos_pactados` | número o null |
+| `cantidad_cup_env_sin_descargar` | número o null |
+| `cantidad_cupos_descargado_neto` | número o null |
+| `kilos_pactados` | número o null |
+| `tn_pactados` | número o null |
+| `kilos_enviados_sin_descargar` | número o null |
+| `tn_enviados_sin_descargar` | número o null |
+| `kilos_descargados_neto` | número o null |
+| `tn_descargados_neto` | número o null |
+| `especie_cosecha` | texto o null |
+| `seccion` | texto o null |
+| `confirmacion_comp` | texto o null |
+| `comprobante_cp` | texto o null |
+| `enviado_sin_desc_contrato` | texto o null |
+| `descargado_neto_contrato` | texto o null |
+| `aplicados_confirmacion` | texto o null |
+| `aplicados_confirmacion_total` | texto o null |
+| `enviado_sin_desc_contrato_prop` | texto o null |
+| `descargado_neto_contrato_prop` | texto o null |
+| `kilos_asignados_2` | texto o null |
+| `kilos_aplicados_2` | texto o null |
+| `cnv_fecha_entrega_desde` | fecha y hora (ISO 8601) o null |
+| `cnv_fecha_entrega_hasta` | fecha y hora (ISO 8601) o null |
+| `cnv_campo` | texto o null |
+| `cam_descripcion` | texto o null |
+| `cantidad_cupos_pendientes` | número o null |
+| `cantidad_cupos_sin_asignar` | número o null |
+| `cup_fecha_entrega` | texto o null |
+| `cantidad_cupos_x_entrega` | texto o null |
+| `kilos_cupos_x_entrega` | texto o null |
+| `cnt_destinatario` | texto o null |
+| `cnt_comprador` | texto o null |
+| `cup_comprador_reporte_cp` | texto o null |
+| `nombre_comprador_reporte_cp` | texto o null |
+| `cup_corredor_reporte_cp` | texto o null |
+| `nombre_corredor_reporte_cp` | texto o null |
+| `cup_destinatario` | texto o null |
+| `nombre_destinatario` | texto o null |
+| `cup_lugar_descarga` | texto o null |
+| `nombre_lugares_descarga` | texto o null |
+| `toc_descripcion` | texto o null |
+| `cnt_contrato_comprador` | texto o null |
+| `cnt_contrato_corredor` | texto o null |
+| `contrato_vigente` | texto o null |
+| `condicion_contrato` | texto o null |

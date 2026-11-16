@@ -132,6 +132,7 @@ run_local.bat      arranque local con doble clic
 | `GET /v1/plantas`, `/{pla_planta}` | sí | `IA_PLANTAS`. Filtros: `pla_inactivo`, `pla_codigo_postal`. |
 | `GET /v1/productores`, `/{codigo}` | sí | `IA_PRODUCTORES`. Filtros: `cuit`, `comercial_codigo`, `zona`, `categoria`, `activo`. |
 | `GET /v1/padron-sisa`, `/{cuit}` | sí | `IA_PADRON_SISA`: padrón SISA de AFIP (foto del 05/10/2023). Filtros: `cuit`, `codigo_entidad`, `codigo_categoria`, `situacion_categoria`, `estado_cuit`. Detalle por CUIT: lista. Sin `CBU`. |
+| `GET /v1/monitoreo-cupos-contratos`, `/{cnt_numero}` | sí | `VW_MONITOREO_CUPOS_CONTRATOS`: cupos y kilos por contrato de venta vigente. Filtros: `especie`, `cosecha`, `pde_codigo`, `cnt_comprador`, `transporte`. **Lenta (~5 s por request).** |
 | `GET /v1/productos`, `/v1/productos/{id}` | sí | Ejemplo sobre `V_PRODUCTOS` (no existe en la base de prueba → 500). |
 | `GET /v1/clientes`, `/v1/clientes/{id}` | sí | Ejemplo sobre `V_CLIENTES` (no existe en la base de prueba → 500). |
 
@@ -222,6 +223,7 @@ cada orden permitido, cada filtro con un valor real, paginación y detalle.
 | `IA_PLANTAS` → `/v1/plantas` | 68 | `PLA_PLANTA` (único). | `PLA_INACTIVO` = `Sí` (con acento) / `No`. |
 | `IA_PRODUCTORES` → `/v1/productores` | 16927 | `CODIGO` (texto, único). | Coincide con el `PRODUCTOR_CODIGO` de `IA_CAMPOS` ya recortado. |
 | `IA_PADRON_SISA` → `/v1/padron-sisa` (agregada el 16/11/2026) | 16720 | (`CUIT`, `CODIGO_ENTIDAD`, `CODIGO_CATEGORIA`). Detalle por `cuit` → lista (hasta 556 filas). | **Foto del 05/10/2023.** CUIT numérico sin guiones. `CODIGO_ENTIDAD` con relleno = código de productor. **No se publica `CBU`** (dato financiero). |
+| `VW_MONITOREO_CUPOS_CONTRATOS` → `/v1/monitoreo-cupos-contratos` (agregada el 16/11/2026) | 1 (110 en `SYSADMIN_PRUEBA`) | `CNT_NUMERO` (texto con relleno; el detalle compara con `TRIM`). Detalle → objeto. | Un contrato de venta vigente por fila. **Lenta: 3,5–5 s por consulta**, cerca del timeout. 27 columnas siempre nulas. |
 
 Criterios comunes:
 
@@ -430,7 +432,7 @@ Para un request armado a mano: `POST {{baseUrl}}/v1/auth/token`, pestaña *Body*
    esquema de la base de prueba, que tiene más permisos de los necesarios. Pedir al DBA que
    ejecute `sql/setup.sql` (usuario con `CREATE SESSION` y `SELECT` solo sobre las vistas,
    más un PROFILE con límites), con `DEFINE owner_schema = SYSADMIN`. El script ya tiene
-   los GRANTs de las 14 vistas `IA_*` publicadas.
+   los GRANTs de las 15 vistas publicadas (`IA_*` y `VW_MONITOREO_CUPOS_CONTRATOS`).
 4. **Rotar credenciales** que se compartieron durante el desarrollo (la contraseña de la base
    de prueba y la del usuario de Postman) antes de cualquier uso fuera de pruebas.
 
@@ -451,6 +453,7 @@ Para un request armado a mano: `POST {{baseUrl}}/v1/auth/token`, pestaña *Body*
 9. **Compras pendientes**: `IA_COMPRAS_PENDIENTES_FACTURAS` y `IA_COMPRAS_PENDIENTES_NCND`
    tardan ~4 s por consulta con muy pocas filas, cerca del timeout de 5 s
    (`DB_CALL_TIMEOUT_MS`). Conviene optimizar las vistas; si no, subir el timeout.
+   Lo mismo con `VW_MONITOREO_CUPOS_CONTRATOS` (3,5–5 s por consulta).
 10. **Filas repetidas**: `IA_CHOFERES` (35) e `IA_CAMPOS_PLANTAS_DISTANCIAS` (7354) tienen
     filas idénticas repetidas, probablemente por un join. La API las tolera, pero los
     consumidores las ven en los listados.

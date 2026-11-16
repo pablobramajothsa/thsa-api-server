@@ -387,6 +387,8 @@ def render_router(plan: Plan) -> str:
         "    ),",
         f'    id_column="{plan.id_column.name}",',
     ]
+    if plan.has_detail and plan.str_id and plan.trim:
+        out.append("    id_trim=True,  # el id viene con espacios de relleno")
     if plan.key:
         out.append("    tiebreak_columns=(" + ", ".join(f'"{c.name}"' for c in plan.key) + ",),")
     elif plan.detail_list:
@@ -601,7 +603,10 @@ def render_test(plan: Plan) -> str:
             "",
         ]
     id_value = _sample(plan.id_column, True)
-    path_value = id_value.strip("'")  # en la URL, el id de texto va sin comillas
+    path_value = id_value.strip("'")
+    id_sql = (
+        f"TRIM({plan.id_column.name})" if plan.str_id and plan.trim else plan.id_column.name
+    )  # en la URL, el id de texto va sin comillas
     if not plan.has_detail:
         out += [
             "",
@@ -620,7 +625,7 @@ def render_test(plan: Plan) -> str:
             "",
             "    assert response.status_code == 200, response.text",
             "    assert len(response.json()) == 1",
-            f'    assert "WHERE {plan.id_column.name} = :item_id" in sql',
+            f'    assert "WHERE {id_sql} = :item_id" in sql',
             f'    assert binds == {{"item_id": {id_value}}}',
             "",
             "",
@@ -641,7 +646,7 @@ def render_test(plan: Plan) -> str:
             "",
             "    assert response.status_code == 200, response.text",
             f'    assert response.json()["{plan.id_column.field}"] == {id_value}',
-            f'    assert "WHERE {plan.id_column.name} = :item_id" in sql',
+            f'    assert "WHERE {id_sql} = :item_id" in sql',
             f'    assert binds == {{"item_id": {id_value}}}',
             "",
             "",

@@ -60,6 +60,8 @@ class ViewSpec:
     tiebreak_columns: tuple[str, ...] = ()
     # Esquema propio de esta vista. Si es None se usa VIEW_SCHEMA (o los sinónimos).
     schema: str | None = None
+    # El detalle compara TRIM(id_column): para ids de texto con espacios de relleno.
+    id_trim: bool = False
 
     def __post_init__(self) -> None:
         _identifier(self.view)
@@ -152,9 +154,12 @@ def build_detail_sql(
 ) -> tuple[str, dict[str, Any]]:
     columns = ", ".join(spec.columns)
     order_by = ", ".join(f"{key} ASC" for key in spec.key_columns)
+    target = f"TRIM({spec.id_column})" if spec.id_trim else spec.id_column
+    if spec.id_trim and isinstance(item_id, str):
+        item_id = item_id.strip()
     sql = (
         f"SELECT {columns} FROM {spec.source(schema)} "  # noqa: S608 - solo identificadores constantes
-        f"WHERE {spec.id_column} = :item_id ORDER BY {order_by}"
+        f"WHERE {target} = :item_id ORDER BY {order_by}"
     )
     return sql, {"item_id": item_id}
 
