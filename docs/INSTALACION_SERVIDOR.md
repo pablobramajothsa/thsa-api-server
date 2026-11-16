@@ -140,6 +140,7 @@ Valores para el servidor de testing:
 | `VIEW_SCHEMA` | `SYSADMIN` |
 | `JWT_SECRET` | **uno nuevo** para este servidor (no reutilizar el de otra máquina) |
 | `CORS_ORIGINS` | orígenes web que consumen la API desde el navegador, o vacío |
+| `DB_CALL_TIMEOUT_MS` | `15000`: hay vistas que tardan 3 a 5 s por consulta (compras pendientes, monitoreo de cupos); con el default de 5000 fallan con `500`. `instalar_todo.ps1` ya lo pone. |
 
 Generar el `JWT_SECRET` (después de instalar Python):
 
@@ -207,6 +208,21 @@ No hace falta reiniciar: la API relee `users.json` sola.
 comprueba `/health`. No toca `.env`, `users.json` ni la configuración del servicio; si
 cambia algo de eso, volver a correr `instalar_servidor.ps1`.
 
+### Servidor ya instalado: subir el timeout de las consultas
+
+`instalar_todo.ps1` no modifica un `.env` existente. Si el servidor se instaló antes de
+este cambio, agregar o corregir en `C:\apps\thsa-api-server\.env` la línea
+
+```
+DB_CALL_TIMEOUT_MS=15000
+```
+
+y reiniciar el servicio (como administrador):
+
+```powershell
+C:\nssm\nssm.exe restart ThsaApiServer
+```
+
 ## Problemas frecuentes
 
 | Síntoma | Causa probable |
@@ -216,3 +232,4 @@ cambia algo de eso, volver a correr `instalar_servidor.ps1`.
 | Desde otra PC no conecta, pero en el servidor sí | Firewall: la regla abre solo los perfiles Dominio y Privado. |
 | 401 en todo | No hay usuarios en `users.json`, o el token es de otro servidor (`JWT_SECRET` distinto). |
 | Primer request lento (~4 s) | Normal: la JVM arranca con el primer acceso a la base. |
+| `500` en `/v1/compras-pendientes-*` o `/v1/monitoreo-cupos-contratos` | Consulta más lenta que `DB_CALL_TIMEOUT_MS` (en el log: timeout / `ORA-01013`). Subirlo a `15000` (ver arriba). |

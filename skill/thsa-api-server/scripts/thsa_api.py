@@ -54,7 +54,7 @@ class ClienteThsa:
         url: str | None = None,
         usuario: str | None = None,
         clave: str | None = None,
-        timeout: float = 30.0,
+        timeout: float = 60.0,
         reintentos_429: int = 3,
     ) -> None:
         self.url = (url or os.environ.get("THSA_API_URL") or "http://192.168.16.39:8002").rstrip(
@@ -64,7 +64,8 @@ class ClienteThsa:
         self.clave = clave or os.environ.get("THSA_API_PASSWORD")
         if not self.usuario or not self.clave:
             raise ValueError("Faltan THSA_API_USER / THSA_API_PASSWORD (o usuario/clave)")
-        # Algunas vistas tardan varios segundos (p. ej. compras pendientes): timeout holgado.
+        # Hay vistas lentas (compras pendientes, monitoreo de cupos): un request hace dos
+        # consultas y el servidor permite hasta 15 s cada una, así que el timeout es holgado.
         self.timeout = timeout
         self.reintentos_429 = reintentos_429
         self._token: str | None = None

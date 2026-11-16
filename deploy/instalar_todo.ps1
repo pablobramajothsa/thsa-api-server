@@ -238,6 +238,8 @@ if (Test-Path $envFile) {
         "DB_DSN" = ""
         "ORACLE_CLIENT_LIB_DIR" = ""
         "VIEW_SCHEMA" = $Esquema
+        # Vistas lentas (compras pendientes, monitoreo de cupos): 3-5 s por consulta.
+        "DB_CALL_TIMEOUT_MS" = "15000"
         "USERS_FILE" = "users.json"
         "JWT_SECRET" = "$jwt".Trim()
         "CORS_ORIGINS" = $cors
@@ -253,7 +255,7 @@ if (Test-Path $envFile) {
     $dbPass = $null
     # Solo administradores, SYSTEM y la cuenta del servicio (LOCAL SERVICE) pueden leerlo.
     icacls $envFile /inheritance:r /grant:r "*S-1-5-32-544:(F)" "*S-1-5-18:(F)" "*S-1-5-19:(R)" /Q | Out-Null
-    Ok ".env creado (ENV=test, JAVA_HOME=$javaHome, JWT_SECRET generado)"
+    Ok ".env creado (ENV=test, JAVA_HOME=$javaHome, DB_CALL_TIMEOUT_MS=15000, JWT_SECRET generado)"
 }
 
 # --- 4. Servicio ------------------------------------------------------------------------

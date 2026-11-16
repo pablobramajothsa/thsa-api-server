@@ -325,7 +325,7 @@ Plantilla con valores ficticios: `.env.example`.
 | `DB_DSN` | — | Solo con `oracledb`, en lugar de la URL JDBC. |
 | `DB_POOL_MIN` / `DB_POOL_MAX` | `2` / `10` | Tamaño del pool. |
 | `DB_POOL_WAIT_TIMEOUT_MS` | `3000` | Espera máxima por una conexión libre. |
-| `DB_CALL_TIMEOUT_MS` | `5000` | Timeout por consulta. |
+| `DB_CALL_TIMEOUT_MS` | `5000` | Timeout por consulta. En el servidor de testing, `15000` por las vistas lentas. |
 | `ORACLE_CLIENT_LIB_DIR` | — | Solo con `oracledb`: carpeta de Instant Client 19. |
 | `VIEW_SCHEMA` | — | Esquema dueño de las vistas (`SYSADMIN` en la base de prueba). |
 | `USERS_FILE` | `users.json` | Archivo de usuarios de la API. |
@@ -453,7 +453,8 @@ Para un request armado a mano: `POST {{baseUrl}}/v1/auth/token`, pestaña *Body*
 9. **Compras pendientes**: `IA_COMPRAS_PENDIENTES_FACTURAS` y `IA_COMPRAS_PENDIENTES_NCND`
    tardan ~4 s por consulta con muy pocas filas, cerca del timeout de 5 s
    (`DB_CALL_TIMEOUT_MS`). Conviene optimizar las vistas; si no, subir el timeout.
-   Lo mismo con `VW_MONITOREO_CUPOS_CONTRATOS` (3,5–5 s por consulta).
+   Lo mismo con `VW_MONITOREO_CUPOS_CONTRATOS` (3,5–5 s por consulta). Mientras tanto, el
+   servidor de testing usa `DB_CALL_TIMEOUT_MS=15000` (y el PROFILE `CPU_PER_CALL` 1500).
 10. **Filas repetidas**: `IA_CHOFERES` (35) e `IA_CAMPOS_PLANTAS_DISTANCIAS` (7354) tienen
     filas idénticas repetidas, probablemente por un join. La API las tolera, pero los
     consumidores las ven en los listados.

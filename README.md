@@ -92,7 +92,7 @@ Después editar `.env` con los valores reales (ver la tabla de abajo). Como mín
 | `DB_DSN` | vacío | Solo con `DB_DRIVER=oracledb`, en lugar de `DB_JDBC_URL`: `host:1521/servicio` o un alias de tnsnames. |
 | `DB_POOL_MIN` / `DB_POOL_MAX` | `2` / `10` | Tamaño del pool de conexiones. |
 | `DB_POOL_WAIT_TIMEOUT_MS` | `3000` | Espera máxima por una conexión libre del pool. |
-| `DB_CALL_TIMEOUT_MS` | `5000` | Timeout de cada consulta (`conn.call_timeout`). |
+| `DB_CALL_TIMEOUT_MS` | `5000` | Timeout de cada consulta (`conn.call_timeout`). En el servidor de testing, `15000` por las vistas lentas. |
 | `ORACLE_CLIENT_LIB_DIR` | vacío | Solo con `DB_DRIVER=oracledb`: carpeta de Instant Client 19. |
 | `VIEW_SCHEMA` | vacío | Esquema dueño de las vistas. Vacío si existen sinónimos. |
 | `USERS_FILE` | `users.json` | Archivo con los usuarios de la API (usuario y hash bcrypt). |

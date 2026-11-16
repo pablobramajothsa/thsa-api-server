@@ -57,17 +57,17 @@ def login() -> None:
             "username": os.environ["THSA_API_USER"],
             "password": os.environ["THSA_API_PASSWORD"],
         },
-        timeout=30,
+        timeout=60,
     )
     r.raise_for_status()
     session.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
 
 
 def get(path: str, **params):
-    r = session.get(f"{URL}{path}", params=params, timeout=30)
+    r = session.get(f"{URL}{path}", params=params, timeout=60)
     if r.status_code == 401:  # token vencido
         login()
-        r = session.get(f"{URL}{path}", params=params, timeout=30)
+        r = session.get(f"{URL}{path}", params=params, timeout=60)
     r.raise_for_status()
     return r.json()
 

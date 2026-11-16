@@ -33,8 +33,8 @@ ALTER SYSTEM SET RESOURCE_LIMIT = TRUE SCOPE = BOTH;
 -- 2. PROFILE con límites de sesiones y consumo por llamada.
 --    SESSIONS_PER_USER: el pool de la API usa hasta DB_POOL_MAX (10) por proceso
 --      más margen. Si se corren N workers/instancias, usar N * 10 + 2.
---    CPU_PER_CALL: en centésimas de segundo (500 = 5 s), alineado con
---      DB_CALL_TIMEOUT_MS = 5000.
+--    CPU_PER_CALL: en centésimas de segundo (1500 = 15 s), alineado con
+--      DB_CALL_TIMEOUT_MS = 15000 del servidor (hay vistas de 3-5 s por consulta).
 --    LOGICAL_READS_PER_CALL: corta consultas que lean demasiados bloques.
 --    IDLE_TIME: UNLIMITED a propósito; el pool mantiene conexiones abiertas
 --      y un IDLE_TIME corto las cortaría (el pool hace ping cada 60 s).
@@ -42,7 +42,7 @@ ALTER SYSTEM SET RESOURCE_LIMIT = TRUE SCOPE = BOTH;
 CREATE PROFILE &&api_profile LIMIT
     SESSIONS_PER_USER          12
     CPU_PER_SESSION            UNLIMITED
-    CPU_PER_CALL               500
+    CPU_PER_CALL               1500
     LOGICAL_READS_PER_CALL     1000000
     CONNECT_TIME               UNLIMITED
     IDLE_TIME                  UNLIMITED
