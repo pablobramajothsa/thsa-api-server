@@ -26,6 +26,9 @@ from app.routers import (
     compras_pendientes_facturas,
     compras_pendientes_ncnd,
     empresas_transporte,
+    fertilizantes_pendiente_recibir,
+    fertilizantes_sd_pendientes,
+    fertilizantes_stock,
     health,
     impuestos_regimenes,
     monitoreo_cupos_contratos,
@@ -57,4 +60,7 @@ VIEW_MODULES: tuple[ModuleType, ...] = (
     productores,
     padron_sisa,
     monitoreo_cupos_contratos,
+    fertilizantes_stock,
+    fertilizantes_pendiente_recibir,
+    fertilizantes_sd_pendientes,
 )

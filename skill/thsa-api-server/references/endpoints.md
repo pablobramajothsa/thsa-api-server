@@ -23,6 +23,9 @@ tabla de cada recurso.
 - [Maestro de productores — `/v1/productores`](#maestro-de-productores--v1productores)
 - [Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador) — `/v1/padron-sisa`](#padrn-sisa-de-afip-sistema-de-informacin-simplificado-agrcola-estado-de-cada-cuit-en-el-padrn-y-su-categora-productor-corredor-acopiador--v1padron-sisa)
 - [Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato — `/v1/monitoreo-cupos-contratos`](#monitoreo-de-cupos-por-contrato-de-venta-kilos-y-toneladas-pactados-asignados-enviados-sin-descargar-y-descargados-y-cantidad-de-cupos-por-contrato--v1monitoreo-cupos-contratos)
+- [Stock físico de fertilizantes (sin foliares) por artículo y depósito propio — `/v1/fertilizantes-stock`](#stock-fsico-de-fertilizantes-sin-foliares-por-artculo-y-depsito-propio--v1fertilizantes-stock)
+- [Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón — `/v1/fertilizantes-pendiente-recibir`](#compras-de-fertilizantes-sin-foliares-pendientes-de-recibir-una-fila-por-rengln--v1fertilizantes-pendiente-recibir)
+- [Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón — `/v1/fertilizantes-sd-pendientes`](#solicitudes-de-despacho-sd-y-sdd-de-fertilizantes-con-saldo-pendiente-de-orden-de-despacho-una-fila-por-rengln--v1fertilizantes-sd-pendientes)
 
 ---
 
@@ -1055,3 +1058,181 @@ Vista `VW_MONITOREO_CUPOS_CONTRATOS`. Monitoreo de cupos por contrato de venta: 
 | `cnt_contrato_corredor` | texto o null |
 | `contrato_vigente` | texto o null |
 | `condicion_contrato` | texto o null |
+
+---
+
+## Stock físico de fertilizantes (sin foliares) por artículo y depósito propio — `/v1/fertilizantes-stock`
+
+Vista `SYSADMIN.IA_FERTI_STOCK`. Stock físico de fertilizantes (sin foliares) por artículo y depósito propio.
+
+**Notas**
+
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
+thsa-monitoreo-fertilizantes (sql/IA_FERTI_STOCK.sql): es una vista contrato sobre
+VW_FERTI_STOCK (la del Power BI "Monitoreo de Fertilizantes"), que no se toca. Todavía no
+existe en ninguna base.
+- Validada como consulta contra la base productiva el 19/11/2026: 80 filas (22 artículos,
+  13 depósitos) y 2.242.071 kg, igual que VW_FERTI_STOCK con el filtro de foliares del Power BI.
+  Responde en menos de un segundo.
+- Una fila por artículo y depósito (suma las partidas, que hoy vienen vacías). Clave
+  (ARTICULO_CODIGO, DEPOSITO_CODIGO). Sin detalle: se consulta el listado entero o con filtros.
+- SUBRUBRO con el formato "10 - FERTILIZANTES BASICOS", igual que los otros dos endpoints de
+  fertilizantes (VW_FERTI_STOCK trae el nombre sin el código).
+- STOCK_TN = STOCK_KG / 1000; UNIDAD es "Kilos" en todos los artículos del rubro.
+- Los tipos se tomaron de la definición de la vista: confirmarlos con --from-db cuando exista.
+
+### `GET /v1/fertilizantes-stock` — listado paginado
+
+| Parámetro | Tipo | Valores / límites | Descripción |
+|---|---|---|---|
+| `articulo_codigo` | texto | 1 a 20 caracteres | Igualdad exacta |
+| `deposito_codigo` | entero | ≥ 0 | Igualdad exacta |
+| `sort` | texto | `articulo_codigo` (default), `articulo`, `deposito`, `stock_kg` | Columna de orden |
+| `order` | texto | `asc` (default), `desc` | Dirección del orden |
+| `page` | entero | ≥ 1, ≤ 100000, default `1` | Número de página (desde 1) |
+| `limit` | entero | ≥ 1, ≤ 100, default `20` | Registros por página (1 a 100) |
+
+### Campos de cada fila
+
+| Campo | Tipo |
+|---|---|
+| `articulo_codigo` | texto |
+| `articulo` | texto o null |
+| `subrubro` | texto o null |
+| `deposito_codigo` | entero o null |
+| `deposito` | texto o null |
+| `stock_kg` | número o null |
+| `stock_tn` | número o null |
+| `unidad` | texto o null |
+
+---
+
+## Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón — `/v1/fertilizantes-pendiente-recibir`
+
+Vista `SYSADMIN.IA_FERTI_PEND_RECIBIR`. Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón.
+
+**Notas**
+
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
+thsa-monitoreo-fertilizantes (sql/IA_FERTI_PEND_RECIBIR.sql): misma lógica que
+VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca. Todavía no existe en ninguna base.
+- Por qué no se publica VW_FERTI_PEND_RECIBIR directo: tarda 15 a 18 s por consulta (calcula el
+  saldo de todas las compras y recién al final filtra fertilizantes) y su columna de depósito se
+  llama "dd_dep_descripcion" (minúsculas), que la API no acepta. IA_FERTI_PEND_RECIBIR filtra el
+  rubro dentro del cálculo: ~3 s.
+- Validada como consulta contra la base productiva el 19/11/2026: 187 renglones, 32.041.358 kg
+  comprados, 12.560.863 kg pendientes y US$ 7.381.332,36; igual que VW_FERTI_PEND_RECIBIR con el
+  filtro de foliares del Power BI.
+- CANTIDAD es la cantidad original del renglón; PENDIENTE_KG, lo que falta recibir. IMPORTE_
+  PENDIENTE = PENDIENTE_KG x PRECIO_UNITARIO (0 si la moneda es pesos, como la vista original).
+- Clave (COMPROBANTE, COMPROBANTE_TIPO, FECHA, RENGLON, PROVEEDOR_CODIGO): cada proveedor numera
+  sus comprobantes, así que el número solo se repite entre proveedores. 187 de 187 únicas.
+- DEPOSITO es el depósito del proveedor donde está la mercadería ("Bunge (Norte)").
+- Sin CUIT ni patentes. Los tipos se tomaron de la definición: confirmarlos con --from-db.
+
+### `GET /v1/fertilizantes-pendiente-recibir` — listado paginado
+
+| Parámetro | Tipo | Valores / límites | Descripción |
+|---|---|---|---|
+| `proveedor_codigo` | texto | 1 a 60 caracteres | Igualdad exacta |
+| `articulo_codigo` | texto | 1 a 20 caracteres | Igualdad exacta |
+| `deposito_codigo` | entero | ≥ 0 | Igualdad exacta |
+| `comprobante_tipo` | texto | 1 a 6 caracteres | Igualdad exacta |
+| `sort` | texto | `comprobante` (default), `fecha`, `proveedor`, `pendiente_kg` | Columna de orden |
+| `order` | texto | `asc` (default), `desc` | Dirección del orden |
+| `page` | entero | ≥ 1, ≤ 100000, default `1` | Número de página (desde 1) |
+| `limit` | entero | ≥ 1, ≤ 100, default `20` | Registros por página (1 a 100) |
+| `fecha_desde` | fecha `AAAA-MM-DD` |  | Fecha mínima (inclusive) |
+| `fecha_hasta` | fecha `AAAA-MM-DD` |  | Fecha máxima (inclusive) |
+
+### Campos de cada fila
+
+| Campo | Tipo |
+|---|---|
+| `comprobante_tipo` | texto o null |
+| `comprobante` | texto |
+| `fecha` | fecha y hora (ISO 8601) o null |
+| `renglon` | entero o null |
+| `proveedor_codigo` | texto o null |
+| `proveedor` | texto o null |
+| `articulo_codigo` | texto o null |
+| `articulo` | texto o null |
+| `subrubro` | texto o null |
+| `deposito_codigo` | entero o null |
+| `deposito` | texto o null |
+| `cantidad` | número o null |
+| `pendiente_kg` | número o null |
+| `pendiente_tn` | número o null |
+| `precio_unitario` | número o null |
+| `importe_pendiente` | número o null |
+| `moneda` | texto o null |
+| `condicion_compra` | texto o null |
+| `fecha_vencimiento_pago` | fecha y hora (ISO 8601) o null |
+| `localidad_entrega` | texto o null |
+| `comentarios` | texto o null |
+
+---
+
+## Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón — `/v1/fertilizantes-sd-pendientes`
+
+Vista `SYSADMIN.IA_FERTI_SD_PENDIENTES`. Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón.
+
+**Notas**
+
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes (hoja "SD por cliente"). El SQL
+de la vista está en el repo thsa-monitoreo-fertilizantes (sql/IA_FERTI_SD_PENDIENTES.sql).
+Se validó como consulta contra la base productiva el 18/11/2026 (62 renglones, 60 SD,
+43 clientes, 1.546,17 t); todavía no existe en la base de prueba.
+- Circuito del ERP: FAC / FACTER / PED -> SD o SDD -> OD. Saldo = cantidad de la SD menos lo
+  que le aplicaron las OD, con la misma lógica de estados que VW_FERTI_PEND_RECIBIR.
+- Filtros de la vista: rubro 2 sin foliares (subrubro 24), SD desde el 01/01/2021 y saldo
+  de al menos 1 kg.
+- Sin endpoint de detalle: una SD se consulta filtrando cliente_codigo o se recorre el
+  listado entero (son decenas de filas: con limit=100 alcanza una o dos páginas).
+- Clave de la fila: SD_NUMERO (sucursal-número, "0001-00019390"), SD_TIPO, SD_FECHA y
+  SD_RENGLON. Los códigos ya vienen sin espacios de relleno (la vista hace TRIM).
+- No publica CUIT ni otros datos personales del cliente: sólo código y nombre de la cuenta.
+- PENDIENTE_TN = PENDIENTE_KG / 1000 (todos los artículos del rubro van en kilos).
+- ATENCIÓN: la vista agrega todo el circuito SD -> OD en cada consulta. Como consulta de
+  Power BI tardó unos segundos; medirla en la base antes de publicar, porque cada request
+  hace dos (conteo y página) y DB_CALL_TIMEOUT_MS corta a los 15 s en testing.
+- Los tipos de la estructura de abajo se cargaron a mano: confirmarlos con --from-db cuando
+  la vista exista.
+
+### `GET /v1/fertilizantes-sd-pendientes` — listado paginado
+
+| Parámetro | Tipo | Valores / límites | Descripción |
+|---|---|---|---|
+| `cliente_codigo` | texto | 1 a 60 caracteres | Igualdad exacta |
+| `articulo_codigo` | texto | 1 a 20 caracteres | Igualdad exacta |
+| `deposito_codigo` | entero | ≥ 0 | Igualdad exacta |
+| `sd_tipo` | texto | 1 a 6 caracteres | Igualdad exacta |
+| `sort` | texto | `sd_numero` (default), `sd_fecha`, `cliente`, `pendiente_tn` | Columna de orden |
+| `order` | texto | `asc` (default), `desc` | Dirección del orden |
+| `page` | entero | ≥ 1, ≤ 100000, default `1` | Número de página (desde 1) |
+| `limit` | entero | ≥ 1, ≤ 100, default `20` | Registros por página (1 a 100) |
+| `fecha_desde` | fecha `AAAA-MM-DD` |  | Fecha mínima (inclusive) |
+| `fecha_hasta` | fecha `AAAA-MM-DD` |  | Fecha máxima (inclusive) |
+
+### Campos de cada fila
+
+| Campo | Tipo |
+|---|---|
+| `cliente_codigo` | texto o null |
+| `cliente` | texto o null |
+| `sd_tipo` | texto o null |
+| `sd_numero` | texto |
+| `sd_fecha` | fecha y hora (ISO 8601) o null |
+| `sd_renglon` | entero o null |
+| `articulo_codigo` | texto o null |
+| `articulo` | texto o null |
+| `subrubro` | texto o null |
+| `cantidad_sd` | número o null |
+| `pendiente_kg` | número o null |
+| `pendiente_tn` | número o null |
+| `deposito_codigo` | entero o null |
+| `deposito` | texto o null |
+| `origen` | texto o null |
+| `origen_fecha` | fecha y hora (ISO 8601) o null |
+| `vendedor` | texto o null |
+| `comentarios` | texto o null |

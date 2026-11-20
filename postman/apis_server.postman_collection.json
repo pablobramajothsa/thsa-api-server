@@ -3739,6 +3739,530 @@
       ]
     },
     {
+      "name": "Fertilizantes - stock (SYSADMIN.IA_FERTI_STOCK)",
+      "item": [
+        {
+          "name": "Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-stock"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado paginado y ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-stock?page=1&limit=100&sort=stock_kg&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-stock"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                },
+                {
+                  "key": "sort",
+                  "value": "stock_kg"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-stock?articulo_codigo=30070",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-stock"
+              ],
+              "query": [
+                {
+                  "key": "articulo_codigo",
+                  "value": "30070"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort fuera de lista blanca → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-stock?sort=no_existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-stock"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "no_existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fertilizantes - pendiente de recibir (SYSADMIN.IA_FERTI_PEND_RECIBIR)",
+      "item": [
+        {
+          "name": "Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-pendiente-recibir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-pendiente-recibir"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado paginado y ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-pendiente-recibir?page=1&limit=100&sort=fecha&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-pendiente-recibir"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                },
+                {
+                  "key": "sort",
+                  "value": "fecha"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-pendiente-recibir?comprobante_tipo=OC&fecha_desde=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-pendiente-recibir"
+              ],
+              "query": [
+                {
+                  "key": "comprobante_tipo",
+                  "value": "OC"
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2026-01-01"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort fuera de lista blanca → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-pendiente-recibir?sort=no_existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-pendiente-recibir"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "no_existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fertilizantes - SD pendientes de OD (SYSADMIN.IA_FERTI_SD_PENDIENTES)",
+      "item": [
+        {
+          "name": "Listado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-sd-pendientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-sd-pendientes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado paginado y ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-sd-pendientes?page=1&limit=100&sort=sd_fecha&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-sd-pendientes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                },
+                {
+                  "key": "sort",
+                  "value": "sd_fecha"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-sd-pendientes?cliente_codigo=16444&fecha_desde=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-sd-pendientes"
+              ],
+              "query": [
+                {
+                  "key": "cliente_codigo",
+                  "value": "16444"
+                },
+                {
+                  "key": "fecha_desde",
+                  "value": "2026-01-01"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "pm.test(\"200, o 500 genérico si Oracle no está disponible\", () => pm.expect([200, 500]).to.include(code));",
+                  "if (code === 200) {",
+                  "    const b = pm.response.json();",
+                  "    pm.test(\"Formato {page, limit, total, data}\", () =>",
+                  "        pm.expect(Object.keys(b).sort()).to.eql([\"data\", \"limit\", \"page\", \"total\"]));",
+                  "    pm.test(\"data no supera limit\", () => pm.expect(b.data.length).to.be.at.most(b.limit));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "sort fuera de lista blanca → 422",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/fertilizantes-sd-pendientes?sort=no_existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "fertilizantes-sd-pendientes"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "no_existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Productos",
       "item": [
         {

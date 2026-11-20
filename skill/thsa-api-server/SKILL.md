@@ -22,7 +22,7 @@ API REST **de solo lectura** que publica vistas de Oracle (`SYSADMIN.IA_*`). Tod
 salvo el login. Esta skill se genera desde el código de la API (`thsa-api-server`): lo que
 dice acá es lo que la API acepta hoy.
 
-Recursos publicados: 15 · versión de la API 1.0.0.
+Recursos publicados: 18 · versión de la API 1.0.0.
 
 ## Entornos
 
@@ -102,6 +102,9 @@ Todos los listados (`GET /v1/<recurso>`) responden igual:
 | `GET /v1/productores` | Maestro de productores | `cuit`, `comercial_codigo`, `zona`, `categoria`, `activo` | `/{codigo}` → objeto |
 | `GET /v1/padron-sisa` | Padrón SISA de AFIP (Sistema de Información Simplificado Agrícola): estado de cada CUIT en el padrón y su categoría (productor, corredor, acopiador) **(⚠ ver notas: no usar sin leerlas)** | `cuit`, `codigo_entidad`, `codigo_categoria`, `situacion_categoria`, `estado_cuit` | `/{cuit}` → lista |
 | `GET /v1/monitoreo-cupos-contratos` | Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato **(⚠ ver notas: no usar sin leerlas)** | `especie`, `cosecha`, `pde_codigo`, `cnt_comprador`, `transporte` | `/{cnt_numero}` → objeto |
+| `GET /v1/fertilizantes-stock` | Stock físico de fertilizantes (sin foliares) por artículo y depósito propio | `articulo_codigo`, `deposito_codigo` | sin detalle (consultar con filtros) |
+| `GET /v1/fertilizantes-pendiente-recibir` | Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón | `proveedor_codigo`, `articulo_codigo`, `deposito_codigo`, `comprobante_tipo`, `fecha_desde`, `fecha_hasta` | sin detalle (consultar con filtros) |
+| `GET /v1/fertilizantes-sd-pendientes` | Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón **(⚠ ver notas: no usar sin leerlas)** | `cliente_codigo`, `articulo_codigo`, `deposito_codigo`, `sd_tipo`, `fecha_desde`, `fecha_hasta` | sin detalle (consultar con filtros) |
 
 Parámetros, tipos y campos de cada uno: `references/endpoints.md` (leer la sección del
 recurso que se va a usar). Esquema OpenAPI completo: `references/openapi.json`.

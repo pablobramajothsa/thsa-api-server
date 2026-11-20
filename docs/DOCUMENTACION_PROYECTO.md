@@ -133,6 +133,9 @@ run_local.bat      arranque local con doble clic
 | `GET /v1/productores`, `/{codigo}` | sí | `IA_PRODUCTORES`. Filtros: `cuit`, `comercial_codigo`, `zona`, `categoria`, `activo`. |
 | `GET /v1/padron-sisa`, `/{cuit}` | sí | `IA_PADRON_SISA`: padrón SISA de AFIP (foto del 05/10/2023). Filtros: `cuit`, `codigo_entidad`, `codigo_categoria`, `situacion_categoria`, `estado_cuit`. Detalle por CUIT: lista. Sin `CBU`. |
 | `GET /v1/monitoreo-cupos-contratos`, `/{cnt_numero}` | sí | `VW_MONITOREO_CUPOS_CONTRATOS`: cupos y kilos por contrato de venta vigente. Filtros: `especie`, `cosecha`, `pde_codigo`, `cnt_comprador`, `transporte`. **Lenta (~5 s por request).** |
+| `GET /v1/fertilizantes-sd-pendientes` | sí | `IA_FERTI_SD_PENDIENTES`: SD de fertilizantes con saldo pendiente de Orden de Despacho, por renglón. Filtros: `cliente_codigo`, `articulo_codigo`, `deposito_codigo`, `sd_tipo`, `fecha_desde`/`fecha_hasta`. Sin detalle. **La vista todavía no existe.** |
+| `GET /v1/fertilizantes-stock` | sí | `IA_FERTI_STOCK`: stock de fertilizantes por artículo y depósito. Filtros: `articulo_codigo`, `deposito_codigo`. Sin detalle. **La vista todavía no existe.** |
+| `GET /v1/fertilizantes-pendiente-recibir` | sí | `IA_FERTI_PEND_RECIBIR`: compras de fertilizantes pendientes de recibir. Filtros: `proveedor_codigo`, `articulo_codigo`, `deposito_codigo`, `comprobante_tipo`, `fecha_desde`/`fecha_hasta`. Sin detalle. **La vista todavía no existe.** |
 | `GET /v1/productos`, `/v1/productos/{id}` | sí | Ejemplo sobre `V_PRODUCTOS` (no existe en la base de prueba → 500). |
 | `GET /v1/clientes`, `/v1/clientes/{id}` | sí | Ejemplo sobre `V_CLIENTES` (no existe en la base de prueba → 500). |
 
@@ -224,6 +227,9 @@ cada orden permitido, cada filtro con un valor real, paginación y detalle.
 | `IA_PRODUCTORES` → `/v1/productores` | 16927 | `CODIGO` (texto, único). | Coincide con el `PRODUCTOR_CODIGO` de `IA_CAMPOS` ya recortado. |
 | `IA_PADRON_SISA` → `/v1/padron-sisa` (agregada el 16/11/2026) | 16720 | (`CUIT`, `CODIGO_ENTIDAD`, `CODIGO_CATEGORIA`). Detalle por `cuit` → lista (hasta 556 filas). | **Foto del 05/10/2023.** CUIT numérico sin guiones. `CODIGO_ENTIDAD` con relleno = código de productor. **No se publica `CBU`** (dato financiero). |
 | `VW_MONITOREO_CUPOS_CONTRATOS` → `/v1/monitoreo-cupos-contratos` (agregada el 16/11/2026) | 1 (110 en `SYSADMIN_PRUEBA`) | `CNT_NUMERO` (texto con relleno; el detalle compara con `TRIM`). Detalle → objeto. | Un contrato de venta vigente por fila. **Lenta: 3,5–5 s por consulta**, cerca del timeout. 27 columnas siempre nulas. |
+| `IA_FERTI_SD_PENDIENTES` → `/v1/fertilizantes-sd-pendientes` (agregada el 19/11/2026) | Todavía no existe. Como consulta en la base productiva, el 18/11/2026: 62 | (`SD_NUMERO`, `SD_TIPO`, `SD_FECHA`, `SD_RENGLON`). Sin detalle. | SD (y SDD) con saldo pendiente de Orden de Despacho. SQL en el repo thsa-monitoreo-fertilizantes (`sql/IA_FERTI_SD_PENDIENTES.sql`). Agrega todo el circuito SD → OD en cada consulta: **medir el tiempo antes de publicar**. Tipos cargados a mano: confirmarlos con `--from-db`. |
+| `IA_FERTI_STOCK` → `/v1/fertilizantes-stock` (agregada el 19/11/2026) | Todavía no existe. Como consulta en la base productiva, el 19/11/2026: 80 | (`ARTICULO_CODIGO`, `DEPOSITO_CODIGO`). Sin detalle. | Vista contrato sobre `VW_FERTI_STOCK` (Power BI), sin foliares y con el subrubro unificado. < 1 s. |
+| `IA_FERTI_PEND_RECIBIR` → `/v1/fertilizantes-pendiente-recibir` (agregada el 19/11/2026) | Todavía no existe. Como consulta en la base productiva, el 19/11/2026: 187 | (`COMPROBANTE`, `COMPROBANTE_TIPO`, `FECHA`, `RENGLON`, `PROVEEDOR_CODIGO`). Sin detalle. | Misma lógica que `VW_FERTI_PEND_RECIBIR` (Power BI) filtrando el rubro dentro del cálculo: ~3 s contra 15–18 s de la original, que además tiene una columna en minúsculas. |
 
 Criterios comunes:
 
