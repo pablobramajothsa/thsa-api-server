@@ -193,3 +193,30 @@ sinónimo.
    el modelo Pydantic (campos = columnas en minúsculas) y `MODEL`.
 3. Agregar el módulo al import y a `VIEW_MODULES` en `app/routers/__init__.py`.
 4. Seguir desde el paso 3 de esta guía.
+
+---
+
+## Sin vista en la base: consulta fija
+
+Cuando no se puede crear una vista, el endpoint puede publicar un SELECT escrito en el
+repositorio. Así están los de fertilizantes (`/v1/fertilizantes-*`, desde el 11/12/2026).
+
+1. Escribir el SELECT en `app/consultas/<archivo>.sql`, como si fuera la vista: cada columna
+   con su alias en mayúsculas y las tablas con su esquema (`SYSADMIN.TABLA`).
+   - Comentarios sólo en líneas propias que empiecen con `--`: se quitan al leer el archivo.
+   - Sin `;`, sin binds (`:x`, `?`) y sólo ASCII. Un valor con acento se compara con
+     `LIKE 'S%'` o algo equivalente.
+2. Armar el router a mano (ver la sección anterior), con
+   `ViewSpec(view="<NOMBRE>", query=cargar("<archivo>"), ...)`. `view` es el nombre de la
+   consulta: alias de la vista en línea, logs y skill. No lleva `schema`.
+3. Filtros, orden, paginación y detalle funcionan igual que con una vista: `app/query.py` los
+   agrega por fuera (`SELECT ... FROM (<consulta>) <NOMBRE> WHERE ...`).
+4. `tests/test_contratos.py` controla que cada columna del `SPEC` salga con ese alias.
+
+Diferencias con una vista:
+
+- **Permisos.** No hay `GRANT` en `sql/setup.sql`: el usuario de la base tiene que leer cada
+  tabla que nombra la consulta.
+- **Generador.** `--from-db` no sirve: los tipos se relevan de las tablas de origen.
+- **Rendimiento.** Cada request ejecuta la consulta dos veces (conteo y página). Medirla en la
+  base antes de publicar: `DB_CALL_TIMEOUT_MS` corta a los 15 s en testing.

@@ -49,6 +49,16 @@ def test_router_bajo_v1_y_con_autenticacion(module):
     assert any(dep.dependency is require_user for dep in module.router.dependencies)
 
 
+@VIEWS
+def test_consulta_fija_trae_cada_columna_con_su_alias(module):
+    # Una consulta fija (ViewSpec.query) reemplaza a una vista: cada columna del SPEC tiene que
+    # salir con ese nombre, o Oracle da ORA-00904 recién al consultar.
+    if module.SPEC.query is None:
+        pytest.skip("publica una vista de la base")
+    for column in module.SPEC.columns:
+        assert re.search(rf"\bAS {column}\b", module.SPEC.query), column
+
+
 def test_prefijos_y_vistas_no_se_repiten():
     prefixes = [m.router.prefix for m in VIEW_MODULES]
     assert len(prefixes) == len(set(prefixes))

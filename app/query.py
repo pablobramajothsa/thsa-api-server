@@ -7,6 +7,11 @@ esquema de configuración (validado en Settings). El ordenamiento elegido por el
 se traduce a una columna mediante una lista blanca fija.
 
 Paginación: 11g no soporta OFFSET/FETCH, se usa el patrón con ROWNUM.
+
+Consultas fijas: cuando no hay una vista en la base, ViewSpec.query lleva un SELECT escrito en
+el repositorio (app/consultas/) y se usa como vista en línea: `FROM (<consulta>) <view>`. Es
+texto constante, nunca armado con datos del usuario, y se valida al definirse: un solo SELECT,
+sin binds, sin `;`, sin comentarios y sólo ASCII.
 """
 
 import re
@@ -28,6 +33,23 @@ def _identifier(name: str) -> str:
     if not _IDENTIFIER.fullmatch(name):
         raise ValueError(f"invalid SQL identifier: {name!r}")
     return name
+
+
+_SELECT = re.compile(r"^SELECT\s", re.IGNORECASE)
+# Prohibido en una consulta fija: `:` y `?` (binds: el backend JDBC convierte `:x` en `?`),
+# `;` (más de una sentencia) y comentarios.
+_PROHIBIDO_EN_CONSULTA = (":", "?", ";", "--", "/*")
+
+
+def _consulta(query: str) -> str:
+    if not _SELECT.match(query):
+        raise ValueError("fixed query must start with SELECT")
+    for texto in _PROHIBIDO_EN_CONSULTA:
+        if texto in query:
+            raise ValueError(f"fixed query must not contain {texto!r}")
+    if not query.isascii():
+        raise ValueError("fixed query must be ASCII")
+    return query
 
 
 @dataclass(frozen=True)
@@ -62,11 +84,18 @@ class ViewSpec:
     schema: str | None = None
     # El detalle compara TRIM(id_column): para ids de texto con espacios de relleno.
     id_trim: bool = False
+    # Consulta fija (ver el docstring del módulo) en lugar de una vista de la base. `view` queda
+    # como su nombre: alias de la vista en línea, logs y skill. Cada consulta nombra sus esquemas.
+    query: str | None = None
 
     def __post_init__(self) -> None:
         _identifier(self.view)
         if self.schema is not None:
             _identifier(self.schema)
+        if self.query is not None:
+            _consulta(self.query)
+            if self.schema is not None:
+                raise ValueError("a fixed query names its own schemas: do not set schema")
         for column in self.columns:
             _identifier(column)
         if self.id_column not in self.columns:
@@ -83,6 +112,8 @@ class ViewSpec:
         return self.tiebreak_columns or (self.id_column,)
 
     def source(self, schema: str | None) -> str:
+        if self.query is not None:
+            return f"({self.query}) {self.view}"
         schema = self.schema or schema
         return f"{_identifier(schema)}.{self.view}" if schema else self.view
 

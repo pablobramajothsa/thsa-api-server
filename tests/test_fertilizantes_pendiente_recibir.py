@@ -1,4 +1,4 @@
-"""Tests de /v1/fertilizantes-pendiente-recibir (vista SYSADMIN.IA_FERTI_PEND_RECIBIR).
+"""Tests de /v1/fertilizantes-pendiente-recibir (consulta fija FERTI_PEND_RECIBIR).
 
 Lo común a todas las vistas (lista blanca de orden, modelo, token, errores de base)
 ya lo cubre tests/test_contratos.py."""
@@ -42,7 +42,9 @@ def test_listado_formato_y_sql(client, fake_db, auth):
     assert response.status_code == 200, response.text
     assert response.json()["total"] == 1
     assert response.json()["data"][0]["comprobante"] == FILA["comprobante"]
-    assert "FROM SYSADMIN.IA_FERTI_PEND_RECIBIR" in sql
+    assert "FROM (SELECT" in sql
+    assert "SYSADMIN.HISTORICO_COMP_CV_ARTICULOS" in sql
+    assert ") FERTI_PEND_RECIBIR " in sql
     assert "ORDER BY COMPROBANTE ASC" in sql
     assert binds["min_row"] == 0
     assert binds["max_row"] == 20

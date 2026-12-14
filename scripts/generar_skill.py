@@ -210,7 +210,10 @@ def _ancla(texto: str) -> str:
 def generar_recurso(modulo, spec, prefijos) -> tuple[str, list[str]]:
     """(fila de la tabla de SKILL.md, sección de references/endpoints.md)."""
     prefijo = modulo.router.prefix
-    vista = f"{modulo.SPEC.schema}.{modulo.SPEC.view}" if modulo.SPEC.schema else modulo.SPEC.view
+    spec_vista = modulo.SPEC
+    vista = f"{spec_vista.schema}.{spec_vista.view}" if spec_vista.schema else spec_vista.view
+    # Una consulta fija (ViewSpec.query) no es una vista de la base.
+    origen = "Consulta propia de la API" if spec_vista.query else f"Vista `{vista}`"
     descripcion, notas = leer_docstring(modulo, prefijos)
     titulo = descripcion.rstrip(".") or modulo.SPEC.view
     # Las notas que empiezan con ATENCIÓN se destacan en la tabla principal.
@@ -230,7 +233,7 @@ def generar_recurso(modulo, spec, prefijos) -> tuple[str, list[str]]:
     s = [
         f"## {titulo} — `{prefijo}`",
         "",
-        f"Vista `{vista}`." + (f" {descripcion}" if descripcion else ""),
+        f"{origen}." + (f" {descripcion}" if descripcion else ""),
         "",
     ]
     if notas:

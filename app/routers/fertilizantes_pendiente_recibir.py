@@ -1,23 +1,27 @@
-"""Vista SYSADMIN.IA_FERTI_PEND_RECIBIR.
+"""Consulta fija FERTI_PEND_RECIBIR (app/consultas/ferti_pend_recibir.sql), sin vista en la base.
 
 Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón.
 
-Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
-thsa-monitoreo-fertilizantes (sql/IA_FERTI_PEND_RECIBIR.sql): misma lógica que
-VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca. Todavía no existe en ninguna base.
+Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. Desde el 11/12/2026 es una
+consulta fija de la API: no hace falta crear nada en la base. Es el SELECT de
+sql/IA_FERTI_PEND_RECIBIR.sql del repo thsa-monitoreo-fertilizantes, con la misma lógica que
+VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca.
+- El usuario de la base tiene que leer las tablas de SYSADMIN que nombra la consulta
+  (comprobantes, artículos, entidades, estados): no alcanza con un GRANT sobre vistas IA_*.
 - Por qué no se publica VW_FERTI_PEND_RECIBIR directo: tarda 15 a 18 s por consulta (calcula el
   saldo de todas las compras y recién al final filtra fertilizantes) y su columna de depósito se
-  llama "dd_dep_descripcion" (minúsculas), que la API no acepta. IA_FERTI_PEND_RECIBIR filtra el
-  rubro dentro del cálculo: ~3 s.
-- Validada como consulta contra la base productiva el 19/11/2026: 187 renglones, 32.041.358 kg
-  comprados, 12.560.863 kg pendientes y US$ 7.381.332,36; igual que VW_FERTI_PEND_RECIBIR con el
-  filtro de foliares del Power BI.
+  llama "dd_dep_descripcion" (minúsculas), que la API no acepta. Esta consulta filtra el rubro
+  dentro del cálculo: unos 2 s.
+- Validada contra la base productiva el 19/11/2026: igual que VW_FERTI_PEND_RECIBIR con el
+  filtro de foliares del Power BI. El 11/12/2026: 176 renglones, 9.079.394 kg pendientes y
+  US$ 5.395.270,85.
 - CANTIDAD es la cantidad original del renglón; PENDIENTE_KG, lo que falta recibir. IMPORTE_
   PENDIENTE = PENDIENTE_KG x PRECIO_UNITARIO (0 si la moneda es pesos, como la vista original).
 - Clave (COMPROBANTE, COMPROBANTE_TIPO, FECHA, RENGLON, PROVEEDOR_CODIGO): cada proveedor numera
   sus comprobantes, así que el número solo se repite entre proveedores. 187 de 187 únicas.
 - DEPOSITO es el depósito del proveedor donde está la mercadería ("Bunge (Norte)").
-- Sin CUIT ni patentes. Los tipos se tomaron de la definición: confirmarlos con --from-db.
+- Sin CUIT ni patentes. Los tipos se tomaron de las tablas de origen; no se pueden leer con
+  --from-db.
 
 Estructura relevada:
     COMPROBANTE_TIPO VARCHAR2(6)
@@ -50,6 +54,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
 
 from app.config import Settings, get_settings
+from app.consultas import cargar
 from app.db import Database, get_db
 from app.params import Page, PageParams, date_range_filters, page_params
 from app.query import Filter, SortOrder, ViewSpec, fetch_page
@@ -58,8 +63,8 @@ from app.security import require_user
 SortField = Literal["comprobante", "fecha", "proveedor", "pendiente_kg"]
 
 SPEC = ViewSpec(
-    view="IA_FERTI_PEND_RECIBIR",
-    schema="SYSADMIN",
+    view="FERTI_PEND_RECIBIR",
+    query=cargar("ferti_pend_recibir"),
     columns=(
         "COMPROBANTE_TIPO",
         "COMPROBANTE",

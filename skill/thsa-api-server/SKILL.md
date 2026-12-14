@@ -104,7 +104,7 @@ Todos los listados (`GET /v1/<recurso>`) responden igual:
 | `GET /v1/monitoreo-cupos-contratos` | Monitoreo de cupos por contrato de venta: kilos y toneladas pactados, asignados, enviados sin descargar y descargados, y cantidad de cupos, por contrato **(⚠ ver notas: no usar sin leerlas)** | `especie`, `cosecha`, `pde_codigo`, `cnt_comprador`, `transporte` | `/{cnt_numero}` → objeto |
 | `GET /v1/fertilizantes-stock` | Stock físico de fertilizantes (sin foliares) por artículo y depósito propio | `articulo_codigo`, `deposito_codigo` | sin detalle (consultar con filtros) |
 | `GET /v1/fertilizantes-pendiente-recibir` | Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón | `proveedor_codigo`, `articulo_codigo`, `deposito_codigo`, `comprobante_tipo`, `fecha_desde`, `fecha_hasta` | sin detalle (consultar con filtros) |
-| `GET /v1/fertilizantes-sd-pendientes` | Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón **(⚠ ver notas: no usar sin leerlas)** | `cliente_codigo`, `articulo_codigo`, `deposito_codigo`, `sd_tipo`, `fecha_desde`, `fecha_hasta` | sin detalle (consultar con filtros) |
+| `GET /v1/fertilizantes-sd-pendientes` | Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón | `cliente_codigo`, `articulo_codigo`, `deposito_codigo`, `sd_tipo`, `fecha_desde`, `fecha_hasta` | sin detalle (consultar con filtros) |
 
 Parámetros, tipos y campos de cada uno: `references/endpoints.md` (leer la sección del
 recurso que se va a usar). Esquema OpenAPI completo: `references/openapi.json`.

@@ -1,20 +1,21 @@
-"""Vista SYSADMIN.IA_FERTI_STOCK.
+"""Consulta fija FERTI_STOCK (app/consultas/ferti_stock.sql), sin vista en la base.
 
 Stock físico de fertilizantes (sin foliares) por artículo y depósito propio.
 
-Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
-thsa-monitoreo-fertilizantes (sql/IA_FERTI_STOCK.sql): es una vista contrato sobre
-VW_FERTI_STOCK (la del Power BI "Monitoreo de Fertilizantes"), que no se toca. Todavía no
-existe en ninguna base.
-- Validada como consulta contra la base productiva el 19/11/2026: 80 filas (22 artículos,
-  13 depósitos) y 2.242.071 kg, igual que VW_FERTI_STOCK con el filtro de foliares del Power BI.
-  Responde en menos de un segundo.
+Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. Desde el 11/12/2026 es una
+consulta fija de la API: no hace falta crear nada en la base. Es el SELECT de
+sql/IA_FERTI_STOCK.sql del repo thsa-monitoreo-fertilizantes, sobre VW_FERTI_STOCK (la vista
+del Power BI "Monitoreo de Fertilizantes"), que no se toca.
+- El usuario de la base tiene que leer VW_FERTI_STOCK, ARTICULOS y SUBRUBROS_ARTICULOS de
+  SYSADMIN: no alcanza con un GRANT sobre vistas IA_*.
+- Medida el 11/12/2026 en la base productiva: 79 filas y 2.000.251 kg, en unos 3 s. El 19/11
+  daba lo mismo que VW_FERTI_STOCK con el filtro de foliares del Power BI.
 - Una fila por artículo y depósito (suma las partidas, que hoy vienen vacías). Clave
   (ARTICULO_CODIGO, DEPOSITO_CODIGO). Sin detalle: se consulta el listado entero o con filtros.
 - SUBRUBRO con el formato "10 - FERTILIZANTES BASICOS", igual que los otros dos endpoints de
   fertilizantes (VW_FERTI_STOCK trae el nombre sin el código).
 - STOCK_TN = STOCK_KG / 1000; UNIDAD es "Kilos" en todos los artículos del rubro.
-- Los tipos se tomaron de la definición de la vista: confirmarlos con --from-db cuando exista.
+- Los tipos se tomaron de las tablas de origen; no se pueden leer con --from-db.
 
 Estructura relevada:
     ARTICULO_CODIGO VARCHAR2(20)
@@ -33,6 +34,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
 
 from app.config import Settings, get_settings
+from app.consultas import cargar
 from app.db import Database, get_db
 from app.params import Page, PageParams, page_params
 from app.query import Filter, SortOrder, ViewSpec, fetch_page
@@ -41,8 +43,8 @@ from app.security import require_user
 SortField = Literal["articulo_codigo", "articulo", "deposito", "stock_kg"]
 
 SPEC = ViewSpec(
-    view="IA_FERTI_STOCK",
-    schema="SYSADMIN",
+    view="FERTI_STOCK",
+    query=cargar("ferti_stock"),
     columns=(
         "ARTICULO_CODIGO",
         "ARTICULO",

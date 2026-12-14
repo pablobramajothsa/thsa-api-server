@@ -1,27 +1,30 @@
-"""Vista SYSADMIN.IA_FERTI_SD_PENDIENTES.
+"""Consulta fija FERTI_SD_PENDIENTES (app/consultas/ferti_sd_pendientes.sql), sin vista en la base.
 
 Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de
 Despacho, una fila por renglón.
 
-Definida el 19/11/2026 para la app Monitoreo de Fertilizantes (hoja "SD por cliente"). El SQL
-de la vista está en el repo thsa-monitoreo-fertilizantes (sql/IA_FERTI_SD_PENDIENTES.sql).
-Se validó como consulta contra la base productiva el 18/11/2026 (62 renglones, 60 SD,
-43 clientes, 1.546,17 t); todavía no existe en la base de prueba.
+Definida el 19/11/2026 para la app Monitoreo de Fertilizantes (hoja "SD por cliente"). Desde
+el 11/12/2026 es una consulta fija de la API: no hace falta crear nada en la base. Es el SELECT
+de sql/IA_FERTI_SD_PENDIENTES.sql del repo thsa-monitoreo-fertilizantes, la misma consulta que
+usa el Power BI "Monitoreo de Fertilizantes" (sin el CUIT).
+- El usuario de la base tiene que leer HISTORICO_COMP_CV_ARTICULOS, HISTORICO_COMP_CV,
+  HIST_COMP_CV_ART_ESTADOS_VW, ARTICULOS, SUBRUBROS_ARTICULOS, DEPOSITOS y ENTIDADES de
+  SYSADMIN: no alcanza con un GRANT sobre vistas IA_*.
+- Medida el 11/12/2026 en la base productiva: 54 renglones, 48 SD, 32 clientes y 1.204,27 t,
+  en unos 2 s.
 - Circuito del ERP: FAC / FACTER / PED -> SD o SDD -> OD. Saldo = cantidad de la SD menos lo
   que le aplicaron las OD, con la misma lógica de estados que VW_FERTI_PEND_RECIBIR.
-- Filtros de la vista: rubro 2 sin foliares (subrubro 24), SD desde el 01/01/2021 y saldo
+- Filtros de la consulta: rubro 2 sin foliares (subrubro 24), SD desde el 01/01/2021 y saldo
   de al menos 1 kg.
 - Sin endpoint de detalle: una SD se consulta filtrando cliente_codigo o se recorre el
   listado entero (son decenas de filas: con limit=100 alcanza una o dos páginas).
 - Clave de la fila: SD_NUMERO (sucursal-número, "0001-00019390"), SD_TIPO, SD_FECHA y
-  SD_RENGLON. Los códigos ya vienen sin espacios de relleno (la vista hace TRIM).
+  SD_RENGLON. Los códigos ya vienen sin espacios de relleno (la consulta hace TRIM).
 - No publica CUIT ni otros datos personales del cliente: sólo código y nombre de la cuenta.
 - PENDIENTE_TN = PENDIENTE_KG / 1000 (todos los artículos del rubro van en kilos).
-- ATENCIÓN: la vista agrega todo el circuito SD -> OD en cada consulta. Como consulta de
-  Power BI tardó unos segundos; medirla en la base antes de publicar, porque cada request
-  hace dos (conteo y página) y DB_CALL_TIMEOUT_MS corta a los 15 s en testing.
-- Los tipos de la estructura de abajo se cargaron a mano: confirmarlos con --from-db cuando
-  la vista exista.
+- Agrega todo el circuito SD -> OD en cada consulta, y cada request hace dos (conteo y
+  página): unos 4 s en total, contra el corte de DB_CALL_TIMEOUT_MS a los 15 s.
+- Los tipos de la estructura de abajo se cargaron a mano; no se pueden leer con --from-db.
 
 Estructura relevada:
     CLIENTE_CODIGO VARCHAR2(60)
@@ -51,6 +54,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
 
 from app.config import Settings, get_settings
+from app.consultas import cargar
 from app.db import Database, get_db
 from app.params import Page, PageParams, date_range_filters, page_params
 from app.query import Filter, SortOrder, ViewSpec, fetch_page
@@ -59,8 +63,8 @@ from app.security import require_user
 SortField = Literal["sd_numero", "sd_fecha", "cliente", "pendiente_tn"]
 
 SPEC = ViewSpec(
-    view="IA_FERTI_SD_PENDIENTES",
-    schema="SYSADMIN",
+    view="FERTI_SD_PENDIENTES",
+    query=cargar("ferti_sd_pendientes"),
     columns=(
         "CLIENTE_CODIGO",
         "CLIENTE",

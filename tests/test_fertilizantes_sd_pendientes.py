@@ -1,4 +1,4 @@
-"""Tests de /v1/fertilizantes-sd-pendientes (vista SYSADMIN.IA_FERTI_SD_PENDIENTES).
+"""Tests de /v1/fertilizantes-sd-pendientes (consulta fija FERTI_SD_PENDIENTES).
 
 Lo común a todas las vistas (lista blanca de orden, modelo, token, errores de base)
 ya lo cubre tests/test_contratos.py."""
@@ -39,7 +39,9 @@ def test_listado_formato_y_sql(client, fake_db, auth):
     assert response.status_code == 200, response.text
     assert response.json()["total"] == 1
     assert response.json()["data"][0]["sd_numero"] == FILA["sd_numero"]
-    assert "FROM SYSADMIN.IA_FERTI_SD_PENDIENTES" in sql
+    assert "FROM (SELECT" in sql
+    assert "SYSADMIN.HIST_COMP_CV_ART_ESTADOS_VW" in sql
+    assert ") FERTI_SD_PENDIENTES " in sql
     assert "ORDER BY SD_NUMERO ASC" in sql
     assert binds["min_row"] == 0
     assert binds["max_row"] == 20

@@ -1063,23 +1063,24 @@ Vista `VW_MONITOREO_CUPOS_CONTRATOS`. Monitoreo de cupos por contrato de venta: 
 
 ## Stock físico de fertilizantes (sin foliares) por artículo y depósito propio — `/v1/fertilizantes-stock`
 
-Vista `SYSADMIN.IA_FERTI_STOCK`. Stock físico de fertilizantes (sin foliares) por artículo y depósito propio.
+Consulta propia de la API. Stock físico de fertilizantes (sin foliares) por artículo y depósito propio.
 
 **Notas**
 
-- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
-thsa-monitoreo-fertilizantes (sql/IA_FERTI_STOCK.sql): es una vista contrato sobre
-VW_FERTI_STOCK (la del Power BI "Monitoreo de Fertilizantes"), que no se toca. Todavía no
-existe en ninguna base.
-- Validada como consulta contra la base productiva el 19/11/2026: 80 filas (22 artículos,
-  13 depósitos) y 2.242.071 kg, igual que VW_FERTI_STOCK con el filtro de foliares del Power BI.
-  Responde en menos de un segundo.
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. Desde el 11/12/2026 es una
+consulta fija de la API: no hace falta crear nada en la base. Es el SELECT de
+sql/IA_FERTI_STOCK.sql del repo thsa-monitoreo-fertilizantes, sobre VW_FERTI_STOCK (la vista
+del Power BI "Monitoreo de Fertilizantes"), que no se toca.
+- El usuario de la base tiene que leer VW_FERTI_STOCK, ARTICULOS y SUBRUBROS_ARTICULOS de
+  SYSADMIN: no alcanza con un GRANT sobre vistas IA_*.
+- Medida el 11/12/2026 en la base productiva: 79 filas y 2.000.251 kg, en unos 3 s. El 19/11
+  daba lo mismo que VW_FERTI_STOCK con el filtro de foliares del Power BI.
 - Una fila por artículo y depósito (suma las partidas, que hoy vienen vacías). Clave
   (ARTICULO_CODIGO, DEPOSITO_CODIGO). Sin detalle: se consulta el listado entero o con filtros.
 - SUBRUBRO con el formato "10 - FERTILIZANTES BASICOS", igual que los otros dos endpoints de
   fertilizantes (VW_FERTI_STOCK trae el nombre sin el código).
 - STOCK_TN = STOCK_KG / 1000; UNIDAD es "Kilos" en todos los artículos del rubro.
-- Los tipos se tomaron de la definición de la vista: confirmarlos con --from-db cuando exista.
+- Los tipos se tomaron de las tablas de origen; no se pueden leer con --from-db.
 
 ### `GET /v1/fertilizantes-stock` — listado paginado
 
@@ -1109,26 +1110,30 @@ existe en ninguna base.
 
 ## Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón — `/v1/fertilizantes-pendiente-recibir`
 
-Vista `SYSADMIN.IA_FERTI_PEND_RECIBIR`. Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón.
+Consulta propia de la API. Compras de fertilizantes (sin foliares) pendientes de recibir, una fila por renglón.
 
 **Notas**
 
-- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. El SQL está en el repo
-thsa-monitoreo-fertilizantes (sql/IA_FERTI_PEND_RECIBIR.sql): misma lógica que
-VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca. Todavía no existe en ninguna base.
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes. Desde el 11/12/2026 es una
+consulta fija de la API: no hace falta crear nada en la base. Es el SELECT de
+sql/IA_FERTI_PEND_RECIBIR.sql del repo thsa-monitoreo-fertilizantes, con la misma lógica que
+VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca.
+- El usuario de la base tiene que leer las tablas de SYSADMIN que nombra la consulta
+  (comprobantes, artículos, entidades, estados): no alcanza con un GRANT sobre vistas IA_*.
 - Por qué no se publica VW_FERTI_PEND_RECIBIR directo: tarda 15 a 18 s por consulta (calcula el
   saldo de todas las compras y recién al final filtra fertilizantes) y su columna de depósito se
-  llama "dd_dep_descripcion" (minúsculas), que la API no acepta. IA_FERTI_PEND_RECIBIR filtra el
-  rubro dentro del cálculo: ~3 s.
-- Validada como consulta contra la base productiva el 19/11/2026: 187 renglones, 32.041.358 kg
-  comprados, 12.560.863 kg pendientes y US$ 7.381.332,36; igual que VW_FERTI_PEND_RECIBIR con el
-  filtro de foliares del Power BI.
+  llama "dd_dep_descripcion" (minúsculas), que la API no acepta. Esta consulta filtra el rubro
+  dentro del cálculo: unos 2 s.
+- Validada contra la base productiva el 19/11/2026: igual que VW_FERTI_PEND_RECIBIR con el
+  filtro de foliares del Power BI. El 11/12/2026: 176 renglones, 9.079.394 kg pendientes y
+  US$ 5.395.270,85.
 - CANTIDAD es la cantidad original del renglón; PENDIENTE_KG, lo que falta recibir. IMPORTE_
   PENDIENTE = PENDIENTE_KG x PRECIO_UNITARIO (0 si la moneda es pesos, como la vista original).
 - Clave (COMPROBANTE, COMPROBANTE_TIPO, FECHA, RENGLON, PROVEEDOR_CODIGO): cada proveedor numera
   sus comprobantes, así que el número solo se repite entre proveedores. 187 de 187 únicas.
 - DEPOSITO es el depósito del proveedor donde está la mercadería ("Bunge (Norte)").
-- Sin CUIT ni patentes. Los tipos se tomaron de la definición: confirmarlos con --from-db.
+- Sin CUIT ni patentes. Los tipos se tomaron de las tablas de origen; no se pueden leer con
+  --from-db.
 
 ### `GET /v1/fertilizantes-pendiente-recibir` — listado paginado
 
@@ -1175,29 +1180,32 @@ VW_FERTI_PEND_RECIBIR (la del Power BI), que no se toca. Todavía no existe en n
 
 ## Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón — `/v1/fertilizantes-sd-pendientes`
 
-Vista `SYSADMIN.IA_FERTI_SD_PENDIENTES`. Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón.
+Consulta propia de la API. Solicitudes de despacho (SD y SDD) de fertilizantes con saldo pendiente de Orden de Despacho, una fila por renglón.
 
 **Notas**
 
-- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes (hoja "SD por cliente"). El SQL
-de la vista está en el repo thsa-monitoreo-fertilizantes (sql/IA_FERTI_SD_PENDIENTES.sql).
-Se validó como consulta contra la base productiva el 18/11/2026 (62 renglones, 60 SD,
-43 clientes, 1.546,17 t); todavía no existe en la base de prueba.
+- Definida el 19/11/2026 para la app Monitoreo de Fertilizantes (hoja "SD por cliente"). Desde
+el 11/12/2026 es una consulta fija de la API: no hace falta crear nada en la base. Es el SELECT
+de sql/IA_FERTI_SD_PENDIENTES.sql del repo thsa-monitoreo-fertilizantes, la misma consulta que
+usa el Power BI "Monitoreo de Fertilizantes" (sin el CUIT).
+- El usuario de la base tiene que leer HISTORICO_COMP_CV_ARTICULOS, HISTORICO_COMP_CV,
+  HIST_COMP_CV_ART_ESTADOS_VW, ARTICULOS, SUBRUBROS_ARTICULOS, DEPOSITOS y ENTIDADES de
+  SYSADMIN: no alcanza con un GRANT sobre vistas IA_*.
+- Medida el 11/12/2026 en la base productiva: 54 renglones, 48 SD, 32 clientes y 1.204,27 t,
+  en unos 2 s.
 - Circuito del ERP: FAC / FACTER / PED -> SD o SDD -> OD. Saldo = cantidad de la SD menos lo
   que le aplicaron las OD, con la misma lógica de estados que VW_FERTI_PEND_RECIBIR.
-- Filtros de la vista: rubro 2 sin foliares (subrubro 24), SD desde el 01/01/2021 y saldo
+- Filtros de la consulta: rubro 2 sin foliares (subrubro 24), SD desde el 01/01/2021 y saldo
   de al menos 1 kg.
 - Sin endpoint de detalle: una SD se consulta filtrando cliente_codigo o se recorre el
   listado entero (son decenas de filas: con limit=100 alcanza una o dos páginas).
 - Clave de la fila: SD_NUMERO (sucursal-número, "0001-00019390"), SD_TIPO, SD_FECHA y
-  SD_RENGLON. Los códigos ya vienen sin espacios de relleno (la vista hace TRIM).
+  SD_RENGLON. Los códigos ya vienen sin espacios de relleno (la consulta hace TRIM).
 - No publica CUIT ni otros datos personales del cliente: sólo código y nombre de la cuenta.
 - PENDIENTE_TN = PENDIENTE_KG / 1000 (todos los artículos del rubro van en kilos).
-- ATENCIÓN: la vista agrega todo el circuito SD -> OD en cada consulta. Como consulta de
-  Power BI tardó unos segundos; medirla en la base antes de publicar, porque cada request
-  hace dos (conteo y página) y DB_CALL_TIMEOUT_MS corta a los 15 s en testing.
-- Los tipos de la estructura de abajo se cargaron a mano: confirmarlos con --from-db cuando
-  la vista exista.
+- Agrega todo el circuito SD -> OD en cada consulta, y cada request hace dos (conteo y
+  página): unos 4 s en total, contra el corte de DB_CALL_TIMEOUT_MS a los 15 s.
+- Los tipos de la estructura de abajo se cargaron a mano; no se pueden leer con --from-db.
 
 ### `GET /v1/fertilizantes-sd-pendientes` — listado paginado
 

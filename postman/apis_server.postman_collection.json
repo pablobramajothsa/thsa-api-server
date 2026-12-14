@@ -3739,7 +3739,7 @@
       ]
     },
     {
-      "name": "Fertilizantes - stock (SYSADMIN.IA_FERTI_STOCK)",
+      "name": "Fertilizantes - stock (consulta fija FERTI_STOCK)",
       "item": [
         {
           "name": "Listado",
@@ -3911,7 +3911,7 @@
       ]
     },
     {
-      "name": "Fertilizantes - pendiente de recibir (SYSADMIN.IA_FERTI_PEND_RECIBIR)",
+      "name": "Fertilizantes - pendiente de recibir (consulta fija FERTI_PEND_RECIBIR)",
       "item": [
         {
           "name": "Listado",
@@ -4087,7 +4087,7 @@
       ]
     },
     {
-      "name": "Fertilizantes - SD pendientes de OD (SYSADMIN.IA_FERTI_SD_PENDIENTES)",
+      "name": "Fertilizantes - SD pendientes de OD (consulta fija FERTI_SD_PENDIENTES)",
       "item": [
         {
           "name": "Listado",

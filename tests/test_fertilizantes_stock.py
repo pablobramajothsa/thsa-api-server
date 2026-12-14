@@ -1,4 +1,4 @@
-"""Tests de /v1/fertilizantes-stock (vista SYSADMIN.IA_FERTI_STOCK).
+"""Tests de /v1/fertilizantes-stock (consulta fija FERTI_STOCK).
 
 Lo común a todas las vistas (lista blanca de orden, modelo, token, errores de base)
 ya lo cubre tests/test_contratos.py."""
@@ -27,7 +27,9 @@ def test_listado_formato_y_sql(client, fake_db, auth):
     assert response.status_code == 200, response.text
     assert response.json()["total"] == 1
     assert response.json()["data"][0]["articulo_codigo"] == FILA["articulo_codigo"]
-    assert "FROM SYSADMIN.IA_FERTI_STOCK" in sql
+    assert "FROM (SELECT" in sql
+    assert "SYSADMIN.VW_FERTI_STOCK" in sql
+    assert ") FERTI_STOCK " in sql
     assert "ORDER BY ARTICULO_CODIGO ASC" in sql
     assert binds["min_row"] == 0
     assert binds["max_row"] == 20

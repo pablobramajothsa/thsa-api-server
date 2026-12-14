@@ -88,12 +88,10 @@ GRANT SELECT ON &&owner_schema..IA_PLANTAS                     TO &&api_user;
 GRANT SELECT ON &&owner_schema..IA_PRODUCTORES                 TO &&api_user;
 GRANT SELECT ON &&owner_schema..IA_PADRON_SISA                 TO &&api_user;
 GRANT SELECT ON &&owner_schema..VW_MONITOREO_CUPOS_CONTRATOS   TO &&api_user;
--- Fertilizantes (/v1/fertilizantes-*): las vistas todavía no existen. El DBA las crea con los
--- scripts de sql/ del repo thsa-monitoreo-fertilizantes; después, descomentar estas líneas (un
--- GRANT sobre una vista inexistente corta el script).
--- GRANT SELECT ON &&owner_schema..IA_FERTI_STOCK                 TO &&api_user;
--- GRANT SELECT ON &&owner_schema..IA_FERTI_PEND_RECIBIR          TO &&api_user;
--- GRANT SELECT ON &&owner_schema..IA_FERTI_SD_PENDIENTES         TO &&api_user;
+-- Fertilizantes (/v1/fertilizantes-*): no publican vistas sino consultas fijas
+-- (app/consultas/ferti_*.sql) sobre tablas de SYSADMIN, así que no tienen GRANT acá. El usuario
+-- que las use tiene que leer esas tablas: la instancia que lee producción para Monitoreo de
+-- Fertilizantes usa QLIKVIEW (decisión del 11/12/2026).
 -- Vistas de ejemplo (V_PRODUCTOS, V_CLIENTES): no existen en la base; descomentar
 -- solo si se crean, porque un GRANT sobre una vista inexistente corta el script.
 -- GRANT SELECT ON &&owner_schema..V_PRODUCTOS TO &&api_user;

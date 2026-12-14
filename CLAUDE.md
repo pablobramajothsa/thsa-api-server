@@ -53,6 +53,10 @@ Seguir `docs/GUIA_NUEVA_API.md`. Resumen:
 - Interfaz `Database` (`app/db.py`): `fetch_all`, `fetch_one`, `scalar`, `close`. Binds con
   nombre `:x`; el backend JDBC los convierte a `?`.
 - Esquema: `ViewSpec.schema` (por vista) > `VIEW_SCHEMA` (.env) > sinónimos.
+- Sin vista en la base: `ViewSpec(query=cargar("<archivo>"))` usa un SELECT fijo de
+  `app/consultas/<archivo>.sql` como vista en línea (fertilizantes). Validado al importar: un
+  solo SELECT, sin binds, `;` ni comentarios, sólo ASCII. El usuario de la base tiene que leer
+  las tablas que nombra; `--from-db` no sirve.
 - Ids de detalle: enteros o códigos de texto (`CODIGO VARCHAR2`, path con `pattern`).
   Si el código trae relleno, `ViewSpec(id_trim=True)` compara `TRIM(id)` (lo pone el
   generador con `--trim` e id de texto).

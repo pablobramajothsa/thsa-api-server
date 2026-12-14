@@ -199,3 +199,69 @@ def test_detalle_con_id_trim_compara_sin_relleno():
     assert binds == {"item_id": "6364"}
     sin_trim = ViewSpec(view="V_X", columns=("COD",), id_column="COD", sort_columns={})
     assert "WHERE COD = :item_id" in build_detail_sql(sin_trim, None, "6364")[0]
+
+
+def test_consulta_fija_se_usa_como_vista_en_linea():
+    from app.query import ViewSpec, build_count_sql, build_page_sql
+
+    spec = ViewSpec(
+        view="C_X",
+        columns=("ID", "NOMBRE"),
+        id_column="ID",
+        sort_columns={"id": "ID"},
+        query="SELECT T.ID AS ID, T.NOMBRE AS NOMBRE FROM SYSADMIN.T T",
+    )
+    fuente = "(SELECT T.ID AS ID, T.NOMBRE AS NOMBRE FROM SYSADMIN.T T) C_X"
+    # El esquema de configuración no se usa: la consulta nombra los suyos.
+    assert spec.source("APP_OWNER") == fuente
+    assert build_count_sql(spec, "APP_OWNER", {})[0].endswith(f"FROM {fuente}")
+    sql, _ = build_page_sql(spec, None, {}, sort="id", order="asc", page=1, limit=20)
+    assert f"FROM {fuente} ORDER BY ID ASC" in sql
+
+
+@pytest.mark.parametrize(
+    ("query", "motivo"),
+    [
+        ("DELETE FROM T", "SELECT"),
+        ("SELECT 1 AS ID FROM DUAL; DROP TABLE T", "';'"),
+        ("SELECT :x AS ID FROM DUAL", "':'"),
+        ("SELECT ? AS ID FROM DUAL", "'\\?'"),
+        ("SELECT 1 AS ID FROM DUAL -- comentario", "'--'"),
+        ("SELECT 1 AS ID FROM DUAL /* comentario */", "'/\\*'"),
+        ("SELECT 'Sí' AS ID FROM DUAL", "ASCII"),
+    ],
+)
+def test_consulta_fija_invalida_falla_al_definirse(query, motivo):
+    from app.query import ViewSpec
+
+    with pytest.raises(ValueError, match=motivo):
+        ViewSpec(view="C_X", columns=("ID",), id_column="ID", sort_columns={}, query=query)
+
+
+def test_consulta_fija_no_admite_esquema():
+    from app.query import ViewSpec
+
+    with pytest.raises(ValueError, match="schema"):
+        ViewSpec(
+            view="C_X",
+            columns=("ID",),
+            id_column="ID",
+            sort_columns={},
+            query="SELECT 1 AS ID FROM DUAL",
+            schema="SYSADMIN",
+        )
+
+
+def test_cargar_consulta_quita_los_comentarios(tmp_path, monkeypatch):
+    from app import consultas
+
+    (tmp_path / "c_x.sql").write_text(
+        "-- Encabezado con acentos: no viaja a la base.\nSELECT 1 AS ID\n    -- nota\nFROM DUAL\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(consultas, "_CARPETA", tmp_path)
+    consultas.cargar.cache_clear()
+    try:
+        assert consultas.cargar("c_x") == "SELECT 1 AS ID\nFROM DUAL"
+    finally:
+        consultas.cargar.cache_clear()
