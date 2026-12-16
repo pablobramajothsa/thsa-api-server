@@ -7,6 +7,9 @@
 
         powershell -ExecutionPolicy Bypass -File deploy\actualizar_servidor.ps1
 
+    Si hay varias instancias, ejecutarlo desde la carpeta de la que se actualiza y con su
+    servicio: -Servicio <nombre>. El puerto sale del servicio si no se indica -Puerto.
+
     No toca .env, users.json, el driver ni la configuracion del servicio. Si cambia algo de
     eso, volver a ejecutar deploy\instalar_servidor.ps1.
     Mensajes sin acentos a proposito (PowerShell 5.1 lee los .ps1 sin BOM como ANSI).
@@ -27,6 +30,8 @@ function Paso([string]$texto) { Write-Host ""; Write-Host "==> $texto" -Foregrou
 function Ok([string]$texto) { Write-Host "    [OK] $texto" -ForegroundColor Green }
 function Falla([string]$texto) { Write-Host "    [ERROR] $texto" -ForegroundColor Red; exit 1 }
 
+. (Join-Path $PSScriptRoot "servicio.ps1")
+
 if (-not $Nssm) {
     $c = Get-Command nssm -ErrorAction SilentlyContinue
     $Nssm = if ($c) { $c.Source } else { "C:\nssm\nssm.exe" }
@@ -35,6 +40,14 @@ if (-not (Test-Path $Nssm)) { Falla "No se encontro nssm.exe (indicar -Nssm <rut
 if (-not (Get-Service -Name $Servicio -ErrorAction SilentlyContinue)) {
     Falla "No existe el servicio ${Servicio}: ejecutar primero deploy\instalar_servidor.ps1"
 }
+$instancias = @(Listar-Instancias)
+$propia = $instancias | Where-Object { $_.Servicio -eq $Servicio } | Select-Object -First 1
+if (-not $propia -or -not (Misma-Carpeta $propia.Carpeta $Root)) {
+    $deAca = $instancias | Where-Object { Misma-Carpeta $_.Carpeta $Root } | Select-Object -First 1
+    $pista = if ($deAca) { "Usar -Servicio $($deAca.Servicio)" } else { "Ejecutar el script desde la carpeta del servicio" }
+    Falla "El servicio $Servicio no es de esta carpeta ($Root). $pista"
+}
+if ($propia.Puerto -and -not $PSBoundParameters.ContainsKey("Puerto")) { $Puerto = $propia.Puerto }
 
 Paso "Descargando la ultima version (git pull)"
 $antes = (git rev-parse --short HEAD).Trim()

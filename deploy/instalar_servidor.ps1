@@ -16,6 +16,14 @@
       6. Verifica GET /health.
 
     Con -SoloVerificar hace solo los pasos 1 y 4 (no instala ni toca el sistema).
+
+    Otra instancia en el mismo servidor (otra base, por ejemplo): clonar en otra carpeta y
+    ejecutar desde ahi con otro servicio y otro puerto. Con -EscucharEn 127.0.0.1 responde solo
+    dentro del servidor y no se abre el firewall:
+
+        deploy\instalar_servidor.ps1 -Servicio ThsaApiServerProd -Puerto 8003 -EscucharEn 127.0.0.1
+
+    Al reinstalar, si no se indican -Puerto y -EscucharEn se conservan los del servicio.
     Ver docs/INSTALACION_SERVIDOR.md.
 
     Los mensajes van sin acentos a proposito: PowerShell 5.1 lee los .ps1 sin BOM como ANSI.
@@ -24,6 +32,9 @@
 param(
     [int]$Puerto = 8002,
     [string]$Servicio = "ThsaApiServer",
+    # 0.0.0.0: toda la red. 127.0.0.1: solo este servidor, sin regla de firewall.
+    [ValidateSet("0.0.0.0", "127.0.0.1")]
+    [string]$EscucharEn = "0.0.0.0",
     [string]$Nssm = "",
     # LocalService: cuenta con pocos privilegios (recomendado). LocalSystem si hubiera
     # problemas de permisos.
@@ -48,6 +59,8 @@ function Ok([string]$texto) { Write-Host "    [OK] $texto" -ForegroundColor Gree
 function Aviso([string]$texto) { Write-Host "    [AVISO] $texto" -ForegroundColor Yellow }
 function Falla([string]$texto) { Write-Host "    [ERROR] $texto" -ForegroundColor Red; exit 1 }
 
+. (Join-Path $PSScriptRoot "servicio.ps1")
+
 function Invoke-Python([string]$exe, [string]$codigo) {
     # Ejecuta codigo Python en la raiz del proyecto y devuelve (exitcode, salida).
     $env:PYTHONIOENCODING = "utf-8"
@@ -64,6 +77,31 @@ $esAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if ($esAdmin) { Ok "Ejecutando como administrador" }
 elseif ($SoloVerificar) { Aviso "No es administrador (para instalar hace falta)" }
 else { Falla "Ejecutar PowerShell como administrador" }
+
+# Cada instancia tiene su carpeta y su servicio: no se toca la de otra carpeta.
+$ejemplo = "Para otra instancia: otra carpeta y -Servicio <otro nombre> -Puerto <otro puerto>"
+$instancias = @(Listar-Instancias)
+$propia = $instancias | Where-Object { $_.Servicio -eq $Servicio } | Select-Object -First 1
+if ($propia -and -not (Misma-Carpeta $propia.Carpeta $Root)) {
+    Falla "El servicio $Servicio ya existe y es de $($propia.Carpeta), no de $Root. $ejemplo"
+}
+if (-not $propia -and (Get-Service -Name $Servicio -ErrorAction SilentlyContinue)) {
+    Falla "El servicio $Servicio ya existe y no es de esta API. $ejemplo"
+}
+$otra = $instancias | Where-Object { $_.Servicio -ne $Servicio -and (Misma-Carpeta $_.Carpeta $Root) } |
+    Select-Object -First 1
+if ($otra) { Falla "La carpeta $Root ya es del servicio $($otra.Servicio). $ejemplo" }
+
+# Sin ValidateSet: al reinstalar puede venir otra direccion, puesta a mano en el servicio.
+$escucha = $EscucharEn
+if ($propia -and $propia.Puerto -and -not $PSBoundParameters.ContainsKey("Puerto")) {
+    $Puerto = $propia.Puerto
+}
+if ($propia -and $propia.EscucharEn -and -not $PSBoundParameters.ContainsKey("EscucharEn")) {
+    $escucha = $propia.EscucharEn
+}
+$soloLocal = $escucha -eq "127.0.0.1"
+Ok "Instancia: servicio $Servicio, $($escucha):$Puerto, carpeta $Root"
 
 # Python: py launcher o python del PATH, 3.10 o superior.
 $python = $null
@@ -210,8 +248,18 @@ function Esperar-Puerto-Libre([int]$segundos) {
     return $c
 }
 
+function Falla-Puerto([string]$m) {
+    # Todavia no se cambio la configuracion: si el servicio andaba, queda como estaba.
+    if ($detenido) {
+        & $Nssm start $Servicio | Out-Null
+        Aviso "Se vuelve a iniciar $Servicio con la configuracion que tenia"
+    }
+    Falla $m
+}
+
 $existe = Get-Service -Name $Servicio -ErrorAction SilentlyContinue
-if ($existe -and $existe.Status -ne "Stopped") {
+$detenido = $existe -and $existe.Status -ne "Stopped"
+if ($detenido) {
     Write-Host "    Deteniendo el servicio $Servicio para actualizarlo..."
     & $Nssm stop $Servicio | Out-Null
 }
@@ -223,23 +271,27 @@ if ($enUso) {
     Write-Host "    Proceso en el puerto ${Puerto}: PID $procId $($proc.Name)"
     Write-Host "      Comando: $($proc.CommandLine)"
     if ($padre) { Write-Host "      Lanzado por: PID $($padre.ProcessId) $($padre.CommandLine)" }
-    $esEstaApi = "$($proc.CommandLine) $($padre.CommandLine)" -match 'app\.main:create_app'
-    if ($esEstaApi) {
-        # Otra instancia de esta misma API (intento anterior, ejecucion manual, etc.).
-        Aviso "Es otra instancia de esta API (quedo de un intento anterior): se detiene"
+    $textoProc = "$($proc.CommandLine) $($proc.ExecutablePath)"
+    $textoPadre = "$($padre.CommandLine) $($padre.ExecutablePath)"
+    $esApi = "$textoProc $textoPadre" -match 'app\.main:create_app'
+    if ($esApi -and (Es-De-Carpeta "$textoProc $textoPadre" $Root)) {
+        # De esta misma carpeta (intento anterior, ejecucion manual, etc.).
+        Aviso "Es esta misma instancia de la API (quedo de un intento anterior): se detiene"
         Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
         if ($padre -and $padre.CommandLine -match 'app\.main:create_app') {
             Stop-Process -Id $padre.ProcessId -Force -ErrorAction SilentlyContinue
         }
         if (Esperar-Puerto-Libre 10) { Falla "No se pudo liberar el puerto $Puerto (PID $procId)" }
         Ok "Puerto $Puerto liberado"
+    } elseif ($esApi) {
+        Falla-Puerto "El puerto $Puerto lo usa OTRA instancia de esta API (ver arriba): no se toca. Usar otro puerto, p. ej.: -Puerto 8003"
     } else {
-        Falla "El puerto $Puerto lo usa OTRA aplicacion (ver arriba). Usar otro puerto, p. ej.: -Puerto 8003"
+        Falla-Puerto "El puerto $Puerto lo usa OTRA aplicacion (ver arriba). Usar otro puerto, p. ej.: -Puerto 8003"
     }
 }
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
-$appArgs = "-m uvicorn app.main:create_app --factory --host 0.0.0.0 --port $Puerto --no-server-header --no-access-log"
+$appArgs = "-m uvicorn app.main:create_app --factory --host $escucha --port $Puerto --no-server-header --no-access-log"
 
 if (-not $existe) {
     & $Nssm install $Servicio $VenvPython | Out-Null
@@ -249,11 +301,14 @@ if (-not $existe) {
     & $Nssm set $Servicio Application $VenvPython | Out-Null
     Ok "Servicio existente: se actualiza"
 }
+# Windows no admite dos servicios con el mismo nombre para mostrar.
+$nombreVisible = "THSA API Server (vistas Oracle)"
+if ($Servicio -ne "ThsaApiServer") { $nombreVisible += " - $Servicio" }
 $config = @(
     @("AppParameters", $appArgs),
     @("AppDirectory", $Root),
-    @("DisplayName", "THSA API Server (vistas Oracle)"),
-    @("Description", "API REST de solo lectura sobre vistas Oracle. Puerto $Puerto. Carpeta $Root"),
+    @("DisplayName", $nombreVisible),
+    @("Description", "API REST de solo lectura sobre vistas Oracle. $($escucha):$Puerto. Carpeta $Root"),
     @("Start", "SERVICE_AUTO_START"),
     @("AppStdout", (Join-Path $LogDir "api.log")),
     @("AppStderr", (Join-Path $LogDir "api.log")),
@@ -284,7 +339,12 @@ if ($Cuenta -eq "LocalService") {
 }
 
 $regla = "THSA API Server (TCP $Puerto)"
-if (-not (Get-NetFirewallRule -DisplayName $regla -ErrorAction SilentlyContinue)) {
+if ($soloLocal) {
+    Ok "Solo responde en este servidor ($escucha): no se abre el firewall"
+    if (Get-NetFirewallRule -DisplayName $regla -ErrorAction SilentlyContinue) {
+        Aviso "Quedo una regla de firewall que ya no hace falta. Borrarla con: Remove-NetFirewallRule -DisplayName '$regla'"
+    }
+} elseif (-not (Get-NetFirewallRule -DisplayName $regla -ErrorAction SilentlyContinue)) {
     New-NetFirewallRule -DisplayName $regla -Direction Inbound -Protocol TCP -LocalPort $Puerto `
         -Action Allow -Profile Domain, Private -ErrorAction Stop | Out-Null
     Ok "Regla de firewall creada: $regla (perfiles Dominio y Privado)"
@@ -311,11 +371,12 @@ if ($salud -and $salud.status -eq "ok") {
     exit 1
 }
 
-$ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike "127.*" -and $_.PrefixOrigin -ne "WellKnown" } | Select-Object -First 1).IPAddress
+$ip = if ($soloLocal) { $escucha } else { (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike "127.*" -and $_.PrefixOrigin -ne "WellKnown" } | Select-Object -First 1).IPAddress }
+$opServicio = if ($Servicio -ne "ThsaApiServer") { " -Servicio $Servicio" } else { "" }
 Write-Host ""
 Write-Host "Instalacion terminada." -ForegroundColor Green
 Write-Host "  API:     http://${ip}:$Puerto"
 Write-Host "  Docs:    http://${ip}:$Puerto/docs   (solo si ENV no es production)"
 Write-Host "  Logs:    $LogDir\api.log"
 Write-Host "  Usuarios: .venv\Scripts\python scripts\manage_users.py add <usuario>  (no requiere reiniciar)"
-Write-Host "  Actualizar: powershell -ExecutionPolicy Bypass -File deploy\actualizar_servidor.ps1"
+Write-Host "  Actualizar: powershell -ExecutionPolicy Bypass -File deploy\actualizar_servidor.ps1$opServicio"

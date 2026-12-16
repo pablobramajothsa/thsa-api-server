@@ -17,6 +17,13 @@
          firewall, /health).
       5. Si no hay usuarios de la API, crea el primero (pide nombre y clave).
 
+    Otra instancia en el mismo servidor, con otra base y sin abrirla a la red:
+
+        instalar_todo.ps1 -Carpeta C:\apps\thsa-api-server-prod -Servicio ThsaApiServerProd
+            -Puerto 8003 -EscucharEn 127.0.0.1 -JdbcUrl jdbc:oracle:thin:@<host>:1521/<servicio>
+
+    Si la carpeta y el servicio no se corresponden, se detiene sin cambiar nada.
+
     Con -Simular solo muestra que haria, sin instalar ni cambiar nada.
 
     Mensajes sin acentos a proposito: PowerShell 5.1 lee los .ps1 sin BOM como ANSI.
@@ -26,6 +33,10 @@ param(
     [string]$Carpeta = "C:\apps\thsa-api-server",
     [string]$Repo = "https://github.com/pablobramajothsa/thsa-api-server.git",
     [int]$Puerto = 8002,
+    [string]$Servicio = "ThsaApiServer",
+    # 0.0.0.0: toda la red. 127.0.0.1: solo este servidor, sin regla de firewall.
+    [ValidateSet("0.0.0.0", "127.0.0.1")]
+    [string]$EscucharEn = "0.0.0.0",
     [string]$JdbcUrl = "jdbc:oracle:thin:@192.168.16.248:1521:BASE",
     [string]$Esquema = "SYSADMIN",
     [switch]$Simular
@@ -110,12 +121,28 @@ function Leer-Clave([string]$texto) {
 }
 
 Write-Host "Instalacion de THSA API Server" -ForegroundColor Cyan
-Write-Host "  Carpeta: $Carpeta   Puerto: $Puerto   Repo: $Repo"
+Write-Host "  Carpeta: $Carpeta   Servicio: $Servicio   Repo: $Repo"
+Write-Host "  Direccion: $($EscucharEn):$Puerto (si el servicio ya existe y no se indican, conserva las suyas)"
 if ($Simular) { Write-Host "  MODO SIMULACION: no se instala ni se modifica nada" -ForegroundColor Yellow }
 
 $esAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $esAdmin -and -not $Simular) { Falla "Abrir PowerShell con 'Ejecutar como administrador'" }
+
+# Antes de tocar nada: la carpeta y el servicio tienen que ser de la misma instancia. Misma idea
+# que deploy\servicio.ps1, repetida porque este archivo se copia solo al servidor.
+foreach ($clave in Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services" -ErrorAction SilentlyContinue) {
+    $dir = (Get-ItemProperty "$($clave.PSPath)\Parameters" -ErrorAction SilentlyContinue).AppDirectory
+    if (-not $dir) { continue }
+    $mismoServicio = $clave.PSChildName -eq $Servicio
+    $mismaCarpeta = "$dir".TrimEnd('\') -ieq $Carpeta.TrimEnd('\')
+    if ($mismoServicio -and -not $mismaCarpeta) {
+        Falla "El servicio $Servicio ya existe y es de $dir. Para otra instancia indicar tambien -Servicio <otro nombre> y -Puerto <otro puerto>"
+    }
+    if ($mismaCarpeta -and -not $mismoServicio) {
+        Falla "La carpeta $Carpeta ya es del servicio $($clave.PSChildName). Para otra instancia indicar tambien -Carpeta <otra carpeta>"
+    }
+}
 
 # --- 1. Programas ---------------------------------------------------------------------
 
@@ -262,11 +289,16 @@ if (Test-Path $envFile) {
 
 Paso "4/5 Instalacion del servicio"
 $instalador = Join-Path $Carpeta "deploy\instalar_servidor.ps1"
+$opciones = @("-Servicio", $Servicio, "-Nssm", $NssmExe)
+# Solo si se indicaron: al reinstalar, instalar_servidor.ps1 conserva los del servicio.
+foreach ($op in @("Puerto", "EscucharEn")) {
+    if ($PSBoundParameters.ContainsKey($op)) { $opciones += @("-$op", $PSBoundParameters[$op]) }
+}
 if ($Simular) {
-    Info "Se ejecutaria $instalador -Puerto $Puerto -Nssm $NssmExe"
+    Info "Se ejecutaria $instalador $($opciones -join ' ')"
 } else {
     if (-not (Test-Path $instalador)) { Falla "No se encontro $instalador" }
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $instalador -Puerto $Puerto -Nssm $NssmExe
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $instalador @opciones
     if ($LASTEXITCODE -ne 0) { Falla "deploy\instalar_servidor.ps1 no termino bien (ver mensajes de arriba)" }
 }
 
@@ -295,6 +327,5 @@ Write-Host ""
 if ($Simular) {
     Write-Host "Simulacion terminada. Para instalar, ejecutar sin -Simular." -ForegroundColor Green
 } else {
-    Write-Host "Listo. Probar desde otra PC: http://192.168.16.39:$Puerto/health y /docs" -ForegroundColor Green
-    Write-Host "Para actualizar en el futuro: ejecutar este mismo script, o deploy\actualizar_servidor.ps1"
+    Write-Host "Listo. La direccion de la API y el comando para actualizarla estan arriba." -ForegroundColor Green
 }

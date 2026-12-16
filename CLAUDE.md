@@ -81,7 +81,9 @@ Documenta la API para otros proyectos. **Generada, no editar**: la arma
 `192.168.16.39` (`TH-SRV-PPRD`), Windows + IIS. API en el puerto **8002** (el 8000 y el 8001 son
 de otras apps), servicio `ThsaApiServer` con NSSM. Se instala/actualiza con `deploy\*.ps1` ejecutados
 por un administrador vía RDP (desde acá WinRM da "Acceso denegado"). Guía:
-`docs/INSTALACION_SERVIDOR.md`. Los `.ps1` van sin acentos (PowerShell 5.1 los lee como ANSI).
+`docs/INSTALACION_SERVIDOR.md`. Puede haber varias instancias (carpeta + `-Servicio` + `-Puerto`;
+`-EscucharEn 127.0.0.1` no abre la red): los scripts no tocan la de otra carpeta
+(`deploy/servicio.ps1`). Los `.ps1` van sin acentos (PowerShell 5.1 los lee como ANSI).
 
 ## Archivos que no se versionan
 

@@ -44,8 +44,9 @@ El script:
 5. si no hay usuarios de la API, **pide nombre y clave** del primero.
 
 Se puede volver a ejecutar sin problemas: saltea lo que ya está hecho y no pisa el `.env`.
-Opciones: `-Simular` (muestra qué haría, sin tocar nada), `-Carpeta`, `-Puerto`,
-`-JdbcUrl`, `-Esquema`.
+Opciones: `-Simular` (muestra qué haría, sin tocar nada), `-Carpeta`, `-Servicio`, `-Puerto`,
+`-EscucharEn`, `-JdbcUrl`, `-Esquema`. Para sumar otra instancia, ver
+[Segunda instancia](#segunda-instancia-en-el-mismo-servidor).
 
 Las secciones siguientes son el mismo proceso **paso a paso**, por si se prefiere hacerlo a
 mano o hay que diagnosticar un problema.
@@ -174,7 +175,8 @@ El instalador:
 6. abre el puerto 8002 en el firewall (perfiles Dominio y Privado);
 7. arranca el servicio y comprueba `GET /health`.
 
-Opciones: `-Puerto <otro>` (si el 8002 estuviera ocupado), `-Cuenta LocalSystem` (si `LocalService` tuviera problemas de
+Opciones: `-Puerto <otro>` (si el 8002 estuviera ocupado), `-Servicio <nombre>` y
+`-EscucharEn 127.0.0.1` (otra instancia, ver abajo), `-Cuenta LocalSystem` (si `LocalService` tuviera problemas de
 permisos), `-Nssm <ruta a nssm.exe>`.
 
 ## 5. Crear los usuarios de la API
@@ -190,6 +192,56 @@ No hace falta reiniciar: la API relee `users.json` sola.
 - `http://192.168.16.39:8002/health` → `{"status":"ok"}`
 - `http://192.168.16.39:8002/docs` → **Authorize** con el usuario creado.
 - Postman: un environment con `baseUrl = http://192.168.16.39:8002` y el usuario creado.
+
+---
+
+## Segunda instancia en el mismo servidor
+
+Cada instancia es una carpeta, un servicio y un puerto, con su propio `.env` y `users.json`. La
+del 8002 no se toca. La primera que hace falta es la que lee la **base productiva** para
+Monitoreo de Fertilizantes:
+
+| Dato | Testing | Producción para apps del server |
+|---|---|---|
+| Carpeta | `C:\apps\thsa-api-server` | `C:\apps\thsa-api-server-prod` |
+| Servicio | `ThsaApiServer` | `ThsaApiServerProd` |
+| Dirección | `0.0.0.0:8002` (toda la red) | `127.0.0.1:8003` (sólo el server, sin firewall) |
+| Base | `192.168.16.248:1521:BASE` | `192.168.16.4:1521/base` |
+| Usuario de Oracle | El de la base de prueba | `qlikview` |
+
+> `qlikview` tiene el rol DBA en producción. Por eso esta instancia **tiene que escuchar sólo en
+> 127.0.0.1**: no instalarla sin `-EscucharEn 127.0.0.1`.
+
+1. Copiar al server la versión de `main` de `deploy\instalar_todo.ps1`, en `C:\instaladores`. El
+   script clona `main`: lo que se quiera publicar tiene que estar integrado ahí.
+2. Ver qué haría, sin tocar nada, agregando `-Simular` al comando del paso 3.
+3. En PowerShell como administrador:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File C:\instaladores\instalar_todo.ps1 -Carpeta C:\apps\thsa-api-server-prod -Servicio ThsaApiServerProd -Puerto 8003 -EscucharEn 127.0.0.1 -JdbcUrl jdbc:oracle:thin:@192.168.16.4:1521/base
+   ```
+
+   Pide el usuario y la clave de Oracle (la clave no se muestra) y el primer usuario de la API.
+   Prueba la conexión antes de crear el servicio.
+4. Comprobar en el server `http://127.0.0.1:8003/health`. Desde otra PC no tiene que responder.
+
+**Si la conexión falla con el driver JDBC:** la base productiva es Oracle 11.2.0.1 y ese driver sólo
+se probó con la de prueba. El Núcleo se conecta con `oracledb` y el Instant Client. Para usarlo acá,
+poner en `C:\apps\thsa-api-server-prod\.env` estas dos líneas y repetir el paso 3:
+
+```
+DB_DRIVER=oracledb
+ORACLE_CLIENT_LIB_DIR=C:\Oracle\instantclient_23_0
+```
+
+Los scripts se detienen antes de empezar si el servicio es de otra carpeta o si la carpeta es de otro
+servicio. Si el puerto lo usa otro programa, se detienen sin tocarlo y vuelven a iniciar el servicio
+propio con la configuración que tenía. Al reinstalar sin `-Puerto` ni `-EscucharEn` se
+conservan los del servicio. Para actualizar la segunda instancia, desde su carpeta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\actualizar_servidor.ps1 -Servicio ThsaApiServerProd
+```
 
 ---
 
